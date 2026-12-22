@@ -43,9 +43,11 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 .hero .meta{color:#C9D5CB;margin-top:8px}
 .hero .scan{display:none}
 .hero .dev{width:min(100%,330px);margin-inline:auto;rotate:0deg;animation:rise .7s var(--ease) both}
-@keyframes rise{from{opacity:.0;translate:0 24px}to{opacity:1;translate:0 0}}
+@keyframes rise{from{translate:0 24px}to{translate:0 0}}
 @media(hover:hover) and (min-width:900px){.hero .scan{display:block}}
-@media(max-width:820px){.hero{padding-top:84px;align-items:flex-start}.hero .w{grid-template-columns:1fr;gap:32px}.hero .dev{width:min(62vw,250px)}.hero .qr{display:none}.hero h1{font-size:clamp(2.3rem,11vw,3.4rem)}}
+@media(max-width:820px){.hero{padding-top:84px;align-items:flex-start}.hero .w{grid-template-columns:1fr;gap:32px}.hero .dev{width:clamp(210px,62vw,270px)}.hero .qr{display:none}.hero h1{font-size:clamp(2.3rem,11vw,3.4rem)}}
+@media(min-width:600px) and (max-width:820px) and (min-height:800px){.hero .dev{width:clamp(300px,46vw,380px)}.hero .w{gap:44px}}
+@media(min-width:1900px){.hero .dev{width:min(100%,400px)}}
 /* statement */
 .say{padding:clamp(80px,14vw,170px) 0 clamp(40px,8vw,90px);text-align:center}
 .say h2{font-size:clamp(2rem,5.6vw,4.4rem);max-width:15em;margin:0 auto 18px;text-wrap:balance}
@@ -65,7 +67,7 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 .scene h3{font-size:clamp(2.2rem,6vw,4.6rem);margin-bottom:16px;text-wrap:balance}
 .scene p{color:var(--ssoft);font-size:clamp(1.05rem,1.8vw,1.3rem);max-width:26em}
 .scene .how{margin-top:18px;font-size:1rem;color:var(--sink);border-inline-start:3px solid var(--sgold);padding-inline-start:14px;max-width:26em}
-.scene .inl{margin-top:26px;width:min(62vw,260px)}
+.scene .inl{margin:26px auto 0;width:min(66vw,280px)}
 .js .scene .inl{display:none}
 @media(max-width:820px){.day .grid{grid-template-columns:1fr}.js .day .rail{display:none}.js .scene .inl{display:block}.scene{min-height:0;padding:56px 0}}
 /* expand */
