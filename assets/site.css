@@ -167,3 +167,4 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .js .rv.in{opacity:1;translate:0 0}
 .pause{position:absolute;inset:auto 14px 14px auto;z-index:6}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;translate:0 0}.dev .scr img+img{display:none}.expand .shot{clip-path:none}.expand{height:auto}.expand .pin{position:relative;height:min(100vh,820px);height:min(100svh,820px)}.expand .cap{opacity:1}}
+@media(max-height:520px) and (orientation:landscape){.hero{padding:64px 0 20px}.hero h1{font-size:1.7rem;margin-bottom:8px}.hero p.lead{font-size:1rem;margin-bottom:12px}.hero .dev{width:min(100%,150px)}.hero .meta{display:none}.hero .qr{display:none}}
