@@ -33,3 +33,6 @@ assert.equal(K.label(3, 4, 600), "الصفحات 603 إلى 604، ثم الصف�
 assert.equal(K.schedule(30)[0].pages, 20);
 assert.equal(K.label(K.schedule(30)[29].startIndex, K.schedule(30)[29].pages), "الصفحات 585 إلى 604");
 console.log("khatma: ok");
+assert.equal(K.perDay(1, 30), "20 أو 21");
+assert.equal(K.perDay(1, 4), "151");
+assert.equal(K.perDay(2, 3), "302 إلى 604");

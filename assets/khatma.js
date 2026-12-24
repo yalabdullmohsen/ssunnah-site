@@ -42,7 +42,14 @@
     return [schedule(first), schedule(days - first)];
   }
 
-  root.Khatma = { PAGES: PAGES, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
+  // أقل عدد صفحات لليوم وأكثره، من الجدول نفسه.
+  function perDay(khatmas, days) {
+    var n = [].concat.apply([], plans(khatmas, days)).map(function (x) { return x.pages; });
+    var lo = Math.min.apply(null, n), hi = Math.max.apply(null, n);
+    return lo === hi ? String(lo) : lo + (hi - lo === 1 ? " أو " : " إلى ") + hi;
+  }
+
+  root.Khatma = { PAGES: PAGES, perDay: perDay, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
 
   if (typeof document === "undefined") return;
   var form = document.getElementById("khatma-form");
@@ -64,7 +71,7 @@
       sum.textContent = "اكتب عدد أيام من " + k + " إلى 30.";
       return false;
     }
-    sum.textContent = (k === 1 ? "ختمة واحدة" : "ختمتان") + " في " + d + " يومًا: نحو " + Math.ceil(PAGES * k / d) + " صفحة كل يوم.";
+    sum.textContent = (k === 1 ? "ختمة واحدة" : "ختمتان") + " في " + d + " يومًا، عدد صفحات اليوم: " + perDay(k, d) + ".";
     var n = 0;
     plans(k, d).forEach(function (plan, p) {
       if (k === 2) out.appendChild(el("h2", p ? "الختمة الثانية" : "الختمة الأولى"));
