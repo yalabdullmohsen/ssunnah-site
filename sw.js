@@ -1,6 +1,6 @@
 // عامل خدمة صغير: الصفحات المزارة والأساسية تعمل بلا إنترنت. لا طرف ثالث.
 // ارفع رقم VERSION عند تغيير هذا الملف أو قائمة CORE ليُحذف الكاش السابق.
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = `sunnah-v${VERSION}`;
 const WAIT_MS = 4000;
 const CORE = [
@@ -27,7 +27,9 @@ const handled = (request) => {
 };
 
 const save = async (request, response) => {
-  if (response.ok && response.type === "basic") await (await caches.open(CACHE)).put(request, response.clone());
+  // جزء # قد يحمل أسماء المشاركين في الختمة الجماعية، فلا يدخل مفتاح الكاش.
+  const key = request.url.includes("#") ? request.url.split("#")[0] : request;
+  if (response.ok && response.type === "basic") await (await caches.open(CACHE)).put(key, response.clone());
   return response;
 };
 

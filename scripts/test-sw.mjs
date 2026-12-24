@@ -40,7 +40,7 @@ stores.set("sunnah-v0", new Map()); stores.set("other", new Map());
 await lifecycle("install");
 await lifecycle("activate");
 assert.ok(skipped && claimed);
-assert.deepEqual([...stores.keys()].sort(), ["other", "sunnah-v1"], "يُحذف كاش الموقع القديم فقط");
+assert.deepEqual([...stores.keys()].sort(), ["other", "sunnah-v2"], "يُحذف كاش الموقع القديم فقط");
 
 // الشبكة أولًا: المحفوظ لا يسبق الجديد.
 network = async () => response("جديد");
@@ -63,13 +63,17 @@ assert.equal((await get("/prophets/hud/")).body, "متأخر", "بلا محفو�
 network = async () => response("خطأ", { ok: false });
 await (await get("/x/")).settled();
 assert.equal(await caches.match("/x/"), undefined);
+// أسماء الختمة الجماعية في جزء # لا تُخزَّن.
+await (await get("/khatma/group/#g=names")).settled();
+assert.ok(![...stores.values()].some((m) => [...m.keys()].some((k) => k.includes("#"))), "جزء # دخل الكاش");
+
 // ما لا يُعترض.
 network = async () => response("جديد");
 for (const [path, extra] of [["https://apps.apple.com/app/id1", {}], ["/assets/clip-verse.mp4?v=2", {}], ["/assets/press/poster-A4.pdf", {}], ["/assets/press/x.jpg", {}], ["/quiz/", { method: "POST" }], ["/a.png", { headers: new Map([["range", "bytes=0-1"]]) }]])
   assert.equal((await get(path, extra)).handled, false, `يجب ألا يُعترض ${path}`);
 
 // كل أصل محلي تحتاجه الصفحات الأساسية مخزَّن مسبقًا بعنوانه نفسه.
-const core = [...stores.get("sunnah-v1").keys()];
+const core = [...stores.get("sunnah-v2").keys()];
 for (const page of ["/", "/ramadan/", "/quiz/", "/offline.html"]) {
   const file = page.endsWith("/") ? `${page}index.html` : page;
   const html = read(file);
