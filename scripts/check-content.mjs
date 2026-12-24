@@ -12,7 +12,7 @@ const errors = [];
 const file = (p) => join(ROOT, p, p.endsWith("/") ? "index.html" : "");
 const titles = new Map(), descs = new Map(), sizes = [];
 let links = 0;
-const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/ramadan/", "/khatma/group/", "/game/", "/lessons/add/", "/android/", "/press/", "/hijri/", "/embed/", "/partners/"];
+const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/ramadan/", "/khatma/group/", "/hifz-review/", "/game/", "/lessons/add/", "/android/", "/press/", "/hijri/", "/embed/", "/partners/"];
 for (const path of [...expected.keys(), ...hand]) {
   if (!existsSync(file(path))) { errors.push(`مفقودة ${path}`); continue; }
   const html = readFileSync(file(path), "utf8");
