@@ -82,14 +82,11 @@ assert.doesNotMatch(source, /innerHTML|outerHTML|insertAdjacentHTML|document\.wr
 const dir = process.argv[2];
 if (dir) {
   const index = JSON.parse(readFileSync(join(dir, "mushaf/index.json"), "utf8"));
-  assert.deepEqual(H.SURAHS, index.surahs.map((x) => {
-    const ayahs = JSON.parse(readFileSync(join(dir, `quran/surah-${String(x.id).padStart(3, "0")}.json`), "utf8")).ayahs;
-    assert.ok(ayahs[0].page === x.firstPage && x.lastPage - ayahs.at(-1).page <= 1, x.name);
-    // اسما السورتين 82 و84 في فهرس التطبيق بهمزة قطع، والصواب همزة وصل كما في بقية صفحات الموقع.
-    const name = { "الإنفطار": "الانفطار", "الإنشقاق": "الانشقاق" }[x.name] || x.name;
-    return [name, ayahs[0].page, ayahs.at(-1).page];
-  }));
+  // الفهرس يتبع صفحات العرض في التطبيق (طبعة QPC V2)، لا حقل page في quran/surah-*.json (الطبعة الأقدم).
+  const wasl = { 82: "الانفطار", 84: "الانشقاق" };
+  assert.deepEqual(H.SURAHS, index.surahs.map((x) => [wasl[x.id] || x.name, x.firstPage, x.lastPage]));
+  assert.deepEqual(index.surahs.map((x) => [index.ayahPage[`${x.id}:1`], index.ayahPage[`${x.id}:${x.ayahs}`]]), index.surahs.map((x) => [x.firstPage, x.lastPage]));
 }
-// فهرس التطبيق يعدّ عبس تنتهي في 586، وآياتها كلها في 585.
-assert.equal(H.surahsOn([[586, 586]]), "التكوير");
+// آخر آيتين من عبس في صفحة 586.
+assert.match(H.surahsOn([[586, 586]]), /عبس/);
 console.log(dir ? "hifz-review: ok (مع مطابقة البيانات)" : "hifz-review: ok (دون مطابقة البيانات)");
