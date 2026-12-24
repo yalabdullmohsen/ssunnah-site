@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ssunnah.com/</loc><lastmod>2026-12-24</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://ssunnah.com/</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://ssunnah.com/assets/s-home.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-prayer.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-adhkar.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-hadith.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-hifz.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-mushaf.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-city.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-fiqh.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-arbaeen.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-zakat.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-mawarith.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-history.webp?v=2</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/s-sirah.webp?v=2</image:loc></image:image></url>
   <url><loc>https://ssunnah.com/prayer-times/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://ssunnah.com/adhkar/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://ssunnah.com/mushaf/</loc><lastmod>2026-12-24</lastmod></url>
@@ -10,6 +10,8 @@
   <url><loc>https://ssunnah.com/ramadan/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://ssunnah.com/game/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://ssunnah.com/lessons/add/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://ssunnah.com/android/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://ssunnah.com/press/</loc><lastmod>2026-12-25</lastmod><image:image><image:loc>https://ssunnah.com/assets/press/iphone-02.jpg</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/press/iphone-03.jpg</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/press/iphone-05.jpg</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/press/iphone-07.jpg</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/press/iphone-09.jpg</image:loc></image:image><image:image><image:loc>https://ssunnah.com/assets/press/iphone-10.jpg</image:loc></image:image></url>
 <!--content:start-->
   <url><loc>https://ssunnah.com/quran/surah-stories/1/</loc></url>
   <url><loc>https://ssunnah.com/quran/surah-stories/2/</loc></url>
