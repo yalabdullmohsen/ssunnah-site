@@ -96,7 +96,7 @@
 
   root.KhatmaGroup = { juz: juz, assign: assign, juzLabel: juzLabel, pageLabel: pageLabel, clean: clean, check: check, fromForm: fromForm, encode: encode, decode: decode };
 
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined" || !document.getElementById("group-form")) return;
   var $ = function (id) { return document.getElementById(id); };
   var form = $("group-form"), view = $("group-view"), bad = $("group-bad"), pick = $("group-pick"), mine = $("group-mine"),
     rows = $("group-rows"), status = $("group-status"), error = $("group-error"), linkBox = $("group-link");

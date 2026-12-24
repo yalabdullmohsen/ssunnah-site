@@ -60,24 +60,36 @@
     return out;
   }
 
-  function ics(khatmas, days, start, stamp) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start || ""), all = [].concat.apply([], plans(khatmas, days));
-    if (!m || !all.length) return "";
-    var base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-    if (new Date(base).toISOString().slice(0, 10) !== start) return "";
-    var date = function (i) { return new Date(base + i * 864e5).toISOString().slice(0, 10).replace(/-/g, ""); };
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ssunnah.com//khatma//AR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:خطة الختمة"];
-    all.forEach(function (day, i) {
-      var text = portions(day).map(function (s) { return "بعد " + s.prayer + ": " + label(s.startIndex, s.count); }).join("\n");
-      lines.push("BEGIN:VEVENT", "UID:khatma-" + khatmas + "-" + days + "-" + date(0) + "-" + (i + 1) + "@ssunnah.com", "DTSTAMP:" + stamp,
-        "DTSTART;VALUE=DATE:" + date(i), "DTEND;VALUE=DATE:" + date(i + 1), "SUMMARY:ورد اليوم " + (i + 1) + ": " + label(day.startIndex, day.pages).replace(/،/g, " و"),
-        "DESCRIPTION:" + text.replace(/\n/g, "\\n"), "TRANSP:TRANSPARENT", "END:VEVENT");
+  // تقويم من أحداث يوم كامل: events = [{uid, date: "YYYY-MM-DD", summary, description}].
+  function calendar(name, events, stamp) {
+    var text = function (v) { return String(v).replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n"); };
+    var plain = function (ms) { return new Date(ms).toISOString().slice(0, 10).replace(/-/g, ""); };
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ssunnah.com//khatma//AR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:" + text(name)];
+    events.forEach(function (e) {
+      var ms = Date.parse(e.date + "T00:00:00Z");
+      lines.push("BEGIN:VEVENT", "UID:" + e.uid, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + plain(ms), "DTEND;VALUE=DATE:" + plain(ms + 864e5),
+        "SUMMARY:" + text(e.summary), "DESCRIPTION:" + text(e.description), "TRANSP:TRANSPARENT", "END:VEVENT");
     });
     lines.push("END:VCALENDAR");
     return lines.map(fold).join("\r\n") + "\r\n";
   }
 
-  root.Khatma = { ics: ics, PAGES: PAGES, perDay: perDay, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
+  function ics(khatmas, days, start, stamp) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start || ""), all = [].concat.apply([], plans(khatmas, days));
+    if (!m || !all.length) return "";
+    var base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    if (new Date(base).toISOString().slice(0, 10) !== start) return "";
+    var date = function (i) { return new Date(base + i * 864e5).toISOString().slice(0, 10); };
+    return calendar("خطة الختمة", all.map(function (day, i) {
+      return {
+        uid: "khatma-" + khatmas + "-" + days + "-" + date(0).replace(/-/g, "") + "-" + (i + 1) + "@ssunnah.com", date: date(i),
+        summary: "ورد اليوم " + (i + 1) + ": " + label(day.startIndex, day.pages).replace(/،/g, " و"),
+        description: portions(day).map(function (s) { return "بعد " + s.prayer + ": " + label(s.startIndex, s.count); }).join("\n")
+      };
+    }), stamp);
+  }
+
+  root.Khatma = { calendar: calendar, ics: ics, PAGES: PAGES, perDay: perDay, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
 
   if (typeof document === "undefined") return;
   var form = document.getElementById("khatma-form");
