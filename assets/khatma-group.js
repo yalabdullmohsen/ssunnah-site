@@ -138,8 +138,10 @@
     return new Intl.DateTimeFormat("ar-KW-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(s + "T00:00:00Z"));
   }
 
-  function today() {
+  // يوم الجهاز، مع إضافة أيام إن طُلبت.
+  function today(plus) {
     var now = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    now.setDate(now.getDate() + (plus || 0));
     return now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
   }
 
@@ -248,5 +250,6 @@
   root.addEventListener("hashchange", show);
   root.addEventListener("popstate", show);
   form.elements.e.min = today();
+  if (!form.elements.e.value) form.elements.e.value = today(30);
   show();
 })(typeof globalThis !== "undefined" ? globalThis : this);

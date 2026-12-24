@@ -21,6 +21,10 @@
 - [سُنّة على Android](https://ssunnah.com/android/): لا يوجد تطبيق سُنّة لأندرويد حاليًا؛ المتاح من الموقع وطريقة إضافته إلى الشاشة الرئيسية.
 - [المركز الإعلامي](https://ssunnah.com/press/): وصف التطبيق وحقائقه والشعار واللقطات والمطبوعات للتنزيل.
 
+- [مصادر المحتوى وتراخيصها](https://ssunnah.com/sources/)
+- [طرق حساب مواقيت الصلاة](https://ssunnah.com/prayer-method/)
+- [الأخطاء والتصحيح](https://ssunnah.com/corrections/)
+- [المجاني وما يعمل بلا إنترنت](https://ssunnah.com/free/)
 <!--content:start-->
 ## محتوى للقراءة
 
