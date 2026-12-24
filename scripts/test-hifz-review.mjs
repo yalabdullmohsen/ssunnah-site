@@ -85,7 +85,9 @@ if (dir) {
   assert.deepEqual(H.SURAHS, index.surahs.map((x) => {
     const ayahs = JSON.parse(readFileSync(join(dir, `quran/surah-${String(x.id).padStart(3, "0")}.json`), "utf8")).ayahs;
     assert.ok(ayahs[0].page === x.firstPage && x.lastPage - ayahs.at(-1).page <= 1, x.name);
-    return [x.name, ayahs[0].page, ayahs.at(-1).page];
+    // اسما السورتين 82 و84 في فهرس التطبيق بهمزة قطع، والصواب همزة وصل كما في بقية صفحات الموقع.
+    const name = { "الإنفطار": "الانفطار", "الإنشقاق": "الانشقاق" }[x.name] || x.name;
+    return [name, ayahs[0].page, ayahs.at(-1).page];
   }));
 }
 // فهرس التطبيق يعدّ عبس تنتهي في 586، وآياتها كلها في 585.
