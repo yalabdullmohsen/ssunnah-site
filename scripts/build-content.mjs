@@ -306,7 +306,7 @@ export function build(dataDir) {
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
   patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
-  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times".split(" ").map((d) => `${d}/index.html`)])
+  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
     patch(f, sectionNav(), "</main>");
   const llms = join(ROOT, "llms.txt");
   const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;

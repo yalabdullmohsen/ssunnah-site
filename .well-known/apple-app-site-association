@@ -35,6 +35,24 @@
           },
           {
             "/": "/lessons/"
+          },
+          {
+            "/": "/quiz"
+          },
+          {
+            "/": "/quiz/"
+          },
+          {
+            "/": "/prophets"
+          },
+          {
+            "/": "/prophets/"
+          },
+          {
+            "/": "/quran/surah-stories"
+          },
+          {
+            "/": "/quran/surah-stories/"
           }
         ]
       }
