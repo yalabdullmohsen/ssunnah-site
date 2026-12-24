@@ -1,0 +1,43 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "5D8TX37HTS.com.yousef.majlisilm"
+        ],
+        "components": [
+          {
+            "/": "/prayer-times"
+          },
+          {
+            "/": "/prayer-times/"
+          },
+          {
+            "/": "/adhkar"
+          },
+          {
+            "/": "/adhkar/"
+          },
+          {
+            "/": "/mushaf"
+          },
+          {
+            "/": "/mushaf/"
+          },
+          {
+            "/": "/hadith"
+          },
+          {
+            "/": "/hadith/"
+          },
+          {
+            "/": "/lessons"
+          },
+          {
+            "/": "/lessons/"
+          }
+        ]
+      }
+    ]
+  }
+}
