@@ -49,7 +49,35 @@
     return lo === hi ? String(lo) : lo + (hi - lo === 1 ? " أو " : " إلى ") + hi;
   }
 
-  root.Khatma = { PAGES: PAGES, perDay: perDay, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
+  // تقويم iCalendar (RFC 5545): حدث يوم كامل لكل يوم، والأسطر تُطوى عند 75 بايتًا دون قطع حرف.
+  function fold(line) {
+    var out = "", bytes = 0, enc = new TextEncoder();
+    Array.from(line).forEach(function (ch) {
+      var n = enc.encode(ch).length;
+      if (bytes + n > 74) { out += "\r\n "; bytes = 1; }
+      out += ch; bytes += n;
+    });
+    return out;
+  }
+
+  function ics(khatmas, days, start, stamp) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start || ""), all = [].concat.apply([], plans(khatmas, days));
+    if (!m || !all.length) return "";
+    var base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    if (new Date(base).toISOString().slice(0, 10) !== start) return "";
+    var date = function (i) { return new Date(base + i * 864e5).toISOString().slice(0, 10).replace(/-/g, ""); };
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ssunnah.com//khatma//AR", "CALSCALE:GREGORIAN", "X-WR-CALNAME:خطة الختمة"];
+    all.forEach(function (day, i) {
+      var text = portions(day).map(function (s) { return "بعد " + s.prayer + ": " + label(s.startIndex, s.count); }).join("\n");
+      lines.push("BEGIN:VEVENT", "UID:khatma-" + khatmas + "-" + days + "-" + date(0) + "-" + (i + 1) + "@ssunnah.com", "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + date(i), "DTEND;VALUE=DATE:" + date(i + 1), "SUMMARY:ورد اليوم " + (i + 1) + ": " + label(day.startIndex, day.pages).replace(/،/g, " و"),
+        "DESCRIPTION:" + text.replace(/\n/g, "\\n"), "TRANSP:TRANSPARENT", "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+
+  root.Khatma = { ics: ics, PAGES: PAGES, perDay: perDay, fits: fits, schedule: schedule, portions: portions, label: label, plans: plans };
 
   if (typeof document === "undefined") return;
   var form = document.getElementById("khatma-form");
@@ -99,10 +127,20 @@
 
   var q = new URLSearchParams(location.search), qk = Number(q.get("k")), qd = Number(q.get("d"));
   if (fits(qk, qd) && qd === Math.floor(qd)) { kEl.value = String(qk); dEl.value = String(qd); }
+  var now = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+  form.elements.s.value = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
   form.hidden = false;
   form.addEventListener("input", update);
   form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
   document.getElementById("khatma-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("khatma-ics").addEventListener("click", function () {
+    var text = ics(Number(kEl.value), Math.floor(Number(dEl.value)), form.elements.s.value, new Date().toISOString().replace(/[-:]|\.\d+/g, ""));
+    if (!text) { status.textContent = "اختر يوم البداية أولًا."; form.elements.s.focus(); return; }
+    var a = el("a"), url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+    a.href = url; a.download = "khatma.ics"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    status.textContent = "افتح الملف khatma.ics لإضافة الورد إلى تقويمك.";
+  });
   document.getElementById("khatma-share").addEventListener("click", function () {
     var url = link();
     if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
