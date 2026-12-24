@@ -203,3 +203,21 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .more a[aria-current]{border-color:var(--green);font-weight:700}
 .sub footer a{color:inherit;display:inline-block;padding:8px 0}
 @media(max-width:760px){.phead .w{grid-template-columns:1fr}.phead .dev{width:210px}}
+/* صفحات القراءة المولّدة (scripts/build-content.mjs) */
+.read-head .w{grid-template-columns:1fr}.read-head{padding-bottom:36px}.read-head p{margin-bottom:0}
+.read{max-width:760px;padding-top:32px;overflow-wrap:anywhere}.read.wide{max-width:1120px}
+.read section{margin-bottom:32px}.read h2{font-size:1.4rem;color:var(--green);margin-bottom:10px}.read h3{font-size:1.15rem;margin:20px 0 6px}
+.read p{margin-bottom:12px}.read ul{padding-inline-start:1.3em}
+.read .src{color:var(--soft);font-size:.92rem}
+.read summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--green)}
+.read .links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.read .links.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.read .links a{display:flex;flex-direction:column;justify-content:center;height:100%;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.read .links small{color:var(--soft)}
+.verses{margin-bottom:32px}.verses ul{list-style:none;padding:0}.verses li{border-bottom:1px solid var(--line);padding:12px 0}.verses small{color:var(--soft)}
+.ayah{font-size:1.2rem;line-height:2.4}
+.qa{border-bottom:1px solid var(--line);padding-bottom:12px}.qa h2{font-size:1.15rem;color:var(--ink)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:32px 0}
+.pager a{display:flex;flex-direction:column;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
+.pager small{color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 24px;margin-top:32px}.cta p{margin:0}
