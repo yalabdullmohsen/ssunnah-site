@@ -64,7 +64,7 @@ export function load(dir) {
   const quran = loadQuran(dir);
   const names = surahs.map((s) => s.name);
   // الشخصيات لا تُنشر (نصوصها مبتورة وبلا مصدر)؛ تُقرأ للربط بين السورة والنبي وللتحويلات.
-  const people = j("quran/people.json").filter((p) => p.prophetSlug && p.occurrences?.length);
+  const people = j("quran/people.json").filter((p) => p.category === "prophet" && p.occurrences?.length).map((p) => ({ ...p, prophetSlug: p.slug }));
   const prophets = [], held = [];
   for (const p of j("sirah/prophets-knowledge.json").filter((p) => p.review_status === "verified" && p.sources?.length)) {
     const bad = [...badEvidences(p.evidences, quran), ...p.sections.flatMap((s) => badQuotes(s.body, quran))];
