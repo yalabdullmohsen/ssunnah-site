@@ -12,7 +12,7 @@ const errors = [];
 const file = (p) => join(ROOT, p, p.endsWith("/") ? "index.html" : "");
 const titles = new Map(), descs = new Map(), sizes = [];
 let links = 0;
-const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/ramadan/", "/khatma/group/", "/game/", "/lessons/add/"];
+const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/ramadan/", "/khatma/group/", "/game/", "/lessons/add/", "/android/", "/press/"];
 for (const path of [...expected.keys(), ...hand]) {
   if (!existsSync(file(path))) { errors.push(`مفقودة ${path}`); continue; }
   const html = readFileSync(file(path), "utf8");
@@ -50,6 +50,17 @@ for (const p of data.prophets) {
   has(`/prophets/${p.meta.slug}/`, [...sec.flatMap((s) => s.body.split("\n").map((l) => l.trim())), ...p.evidences.map((e) => e.text), ...[...p.sources, ...sec.flatMap((s) => s.sources)].flatMap((x) => [x.author, x.book, x.locator])]);
 }
 for (const q of data.quiz) has("/quiz/", [q.question, q.answer, q.explanation, q.reference]);
+
+// روابط الأسئلة من صفحات السور تصل إلى سؤال موجود.
+const quizPage = readFileSync(file("/quiz/"), "utf8");
+for (const [path, html] of expected) for (const [, id] of html.matchAll(/href="\/quiz\/#([^"]+)"/g)) if (!quizPage.includes(`id="${id}"`)) errors.push(`مرساة سؤال مفقودة ${id} في ${path}`);
+
+// البيانات المنظمة للمقاطع وصور الخريطة تشير إلى ملفات موجودة.
+const local = (u) => existsSync(join(ROOT, new URL(u).pathname));
+for (const [, j] of readFileSync(file("/"), "utf8").matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
+  for (const v of (JSON.parse(j)["@graph"] ?? []).filter((n) => n["@type"] === "VideoObject"))
+    for (const u of [v.contentUrl, v.thumbnailUrl]) if (!u || !local(u)) errors.push(`ملف مقطع مفقود ${u}`);
+for (const [, u] of readFileSync(join(ROOT, "sitemap.xml"), "utf8").matchAll(/<image:loc>(.*?)<\/image:loc>/g)) if (!local(u)) errors.push(`صورة في الخريطة مفقودة ${u}`);
 
 // التحويلات: مطابقة للمولّد، ووجهتها موجودة، وخارج الخريطة. ولا صفحة محجوبة أو قديمة باقية، ولا رابط للشخصيات.
 const moved = redirects(data);
