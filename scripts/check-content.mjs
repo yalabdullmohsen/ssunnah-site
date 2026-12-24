@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // فحص الصفحات المولّدة. الاستعمال: node scripts/check-content.mjs <مجلد app/ios/Data>
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, BASE, load, render, lessonsOf, esc } from "./build-content.mjs";
+import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
+import { ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc } from "./build-content.mjs";
 
 if (!process.argv[2]) { console.error("الاستعمال: node scripts/check-content.mjs <مجلد Data>"); process.exit(2); }
 const data = load(process.argv[2]);
@@ -44,16 +45,41 @@ const has = (path, values) => {
   for (const v of values.filter(Boolean)) { strings++; if (!html.includes(esc(v))) errors.push(`نص غير مطابق ${path}: ${v.slice(0, 60)}`); }
 };
 for (const s of data.surahs) has(`/quran/surah-stories/${s.number}/`, [s.namingReason, s.virtues, s.source, ...s.mainThemes, ...s.mainStories, ...lessonsOf(s)]);
-for (const p of data.people) has(`/quran/people/${p.slug}/`, [p.definition, ...p.lessons]);
 for (const p of data.prophets) {
   const sec = p.sections.filter((s) => s.sources?.length && !(s.key === "identity" && p.sections.some((x) => x.key === "intro")));
   has(`/prophets/${p.meta.slug}/`, [...sec.flatMap((s) => s.body.split("\n").map((l) => l.trim())), ...p.evidences.map((e) => e.text), ...[...p.sources, ...sec.flatMap((s) => s.sources)].flatMap((x) => [x.author, x.book, x.locator])]);
 }
 for (const q of data.quiz) has("/quiz/", [q.question, q.answer, q.explanation, q.reference]);
 
-// الخريطة تضم كل صفحة مولّدة.
+// التحويلات: مطابقة للمولّد، ووجهتها موجودة، وخارج الخريطة. ولا صفحة محجوبة أو قديمة باقية، ولا رابط للشخصيات.
+const moved = redirects(data);
+for (const [path, html] of moved) {
+  if (!existsSync(file(path)) || readFileSync(file(path), "utf8") !== html) errors.push(`تحويل لا يطابق المولّد ${path}`);
+  const to = html.match(/url=([^"]+)"/)[1];
+  if (!expected.has(to)) errors.push(`تحويل إلى صفحة غير منشورة ${path} ${to}`);
+}
+for (const root of ["prophets", "quran/people"])
+  for (const d of readdirSync(join(ROOT, root), { withFileTypes: true, recursive: true })) {
+    if (d.name !== "index.html") continue;
+    const path = `/${join(d.parentPath, "/").slice(join(ROOT, "/").length)}`;
+    if (!expected.has(path) && !moved.has(path)) errors.push(`صفحة زائدة ${path}`);
+  }
+for (const p of [...expected.keys(), ...hand])
+  if (existsSync(file(p)) && /href="\/quran\/people\//.test(readFileSync(file(p), "utf8"))) errors.push(`رابط لصفحات الشخصيات في ${p}`);
+
+// الآيات: كل ما نُشر بين { } أو ﴿ ﴾ من المصحف، وحقول الآيات برقم سورتها وآيتها.
+const quran = loadQuran(process.argv[2]);
+let quotes = 0;
+for (const p of data.prophets) {
+  for (const s of p.sections) { quotes += [...s.body.matchAll(/\{[^{}]*\}|﴿[^﴿﴾]*﴾/g)].length; for (const f of badQuotes(s.body, quran)) errors.push(`آية لا تطابق ${p.meta.slug}: ${f.slice(0, 60)}`); }
+  for (const r of badEvidences(p.evidences, quran)) errors.push(`حقل آية لا يطابق ${p.meta.slug} ${r}`);
+}
+for (const q of data.quiz) { const why = quizDefect(q, data.surahs.map((s) => s.name), quran); if (why) errors.push(`سؤال معيب ${q.id}: ${why}`); }
+
+// الخريطة تضم كل صفحة مولّدة، ولا تضم تحويلًا ولا محجوبًا.
 const map = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
 for (const p of expected.keys()) if (!map.includes(`<loc>${BASE}${p}</loc>`)) errors.push(`ليست في الخريطة ${p}`);
+for (const p of [...moved.keys(), ...data.held.map((h) => `/prophets/${h.slug}/`)]) if (map.includes(`<loc>${BASE}${p}</loc>`)) errors.push(`لا يصح في الخريطة ${p}`);
 
 // تباين ألوان صفحات القراءة (WCAG) فاتحًا وداكنًا.
 const css = readFileSync(join(ROOT, "assets/site.css"), "utf8");
@@ -71,6 +97,6 @@ for (const [theme, v] of [["فاتح", light], ["داكن", dark]])
   }
 
 sizes.sort((a, b) => b[0] - a[0]);
-console.log({ pages: expected.size, links, titles: titles.size, descriptions: descs.size, verbatimStrings: strings, minContrast: +Math.min(...contrast).toFixed(2),
+console.log({ pages: expected.size, redirects: moved.size, heldProphets: data.held.map((h) => h.slug), verseQuotes: quotes, verseFields: data.prophets.reduce((n, p) => n + p.evidences.length, 0), links, titles: titles.size, descriptions: descs.size, verbatimStrings: strings, minContrast: +Math.min(...contrast).toFixed(2),
   maxKB: Math.round(sizes[0][0] / 1024), medianKB: +(sizes[sizes.length >> 1][0] / 1024).toFixed(1), largest: sizes.slice(0, 3).map(([b, p]) => `${p} ${Math.round(b / 1024)}KB`), errors: errors.length });
 if (errors.length) { console.error(errors.slice(0, 20).join("\n")); process.exit(1); }
