@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "سُنّة",
+  "short_name": "سُنّة",
+  "description": "موقع سُنّة: قصص السور والأنبياء وأسئلة بمراجعها وخطة ختمة رمضان.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EA",
+  "theme_color": "#1F5C46",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

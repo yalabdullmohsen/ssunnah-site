@@ -89,6 +89,17 @@ export function load(dir) {
   return { surahs, people, prophets, held, quiz };
 }
 
+// أسئلة «اختبر معلوماتك» المنشورة التي يذكر حقل مرجعها السورة برقم آية.
+export const surahQuestions = (quiz, names, name) => quiz.filter((q) => ayahRefs(q.reference, names).some((r) => r.split(":")[0] === name));
+// آيات السورة المستشهد بها في قصص الأنبياء المنشورة: [القصة، مدى الآيات].
+export const surahEvidences = (prophets, n) =>
+  prophets.map((p) => {
+    const ranges = [...new Map(p.evidences.filter((e) => e.type === "ayah" && e.surah === n)
+      .sort((a, b) => a.from - b.from || a.to - b.to)
+      .map((e) => [`${e.from}-${e.to}`, e.to > e.from ? `${e.from}–${e.to}` : `${e.from}`])).values()];
+    return [p, ranges.join("، ")];
+  }).filter(([, r]) => r);
+
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fit = (max, ...options) => options.find((o) => [...o].length <= max) ?? options.at(-1);
 const titled = (t) => fit(60, `${t} | سُنّة`, t);
@@ -140,6 +151,8 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
 <meta name="theme-color" content="#1F5C46">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=14">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
@@ -186,6 +199,8 @@ export function render({ surahs, people, prophets, quiz }) {
   surahs.forEach((s, i) => {
     const lessons = lessonsOf(s);
     const here = [...new Set(people.filter((p) => prophetBy.has(p.prophetSlug) && p.occurrences.some((o) => o.surah === s.number)).map((p) => p.prophetSlug))];
+    const cited = surahEvidences(prophets, s.number);
+    const asked = surahQuestions(quiz, surahs.map((x) => x.name), s.name);
     const prev = surahs[i - 1], next = surahs[i + 1];
     const facts = `سورة ${s.name}: ${s.revelationPlace}، وعدد آياتها ${s.ayahCount}.`;
     add({
@@ -201,6 +216,8 @@ export function render({ surahs, people, prophets, quiz }) {
         block("فضلها", s.virtues ? `<p>${esc(s.virtues)}</p>` : "") +
         `<p class="src">المصدر: ${esc(s.source)}</p>\n` +
         block("أنبياء ذُكروا فيها", here.length ? links(here.map((k) => [`/prophets/${k}/`, prophetBy.get(k).title])) : "") +
+        block("آيات منها في قصص الأنبياء", cited.length ? links(cited.map(([p, r]) => [`/prophets/${p.meta.slug}/`, `قصة ${p.title}`, `الآيات: ${r}`])) : "") +
+        block("أسئلة من آياتها", asked.length ? links(asked.map((q) => [`/quiz/#${q.id}`, q.question])) : "") +
         pager(prev && [sPath(prev), `سورة ${prev.name}`], next && [sPath(next), `سورة ${next.name}`]),
     });
   });
@@ -253,7 +270,7 @@ export function render({ surahs, people, prophets, quiz }) {
     desc: `${quiz.length} سؤالًا في ${[...new Set(quiz.map((q) => q.section))].slice(0, 4).join(" و")} وغيرها، مع الجواب ومرجعه.`,
     h1: "اختبر معلوماتك", lead: "فكّر في الجواب ثم اضغط لإظهاره. لكل سؤال مرجعه.",
     body: quiz.map((q, i) =>
-      `<section class="qa"><h2>${i + 1}. ${esc(q.question)}</h2><p class="src">${esc(q.section)}</p><details><summary>أظهر الجواب</summary><p>${esc(q.answer)}</p>` +
+      `<section class="qa" id="${esc(q.id)}"><h2>${i + 1}. ${esc(q.question)}</h2><p class="src">${esc(q.section)}</p><details><summary>أظهر الجواب</summary><p>${esc(q.answer)}</p>` +
       (q.explanation && q.explanation !== q.answer ? `<p>${esc(q.explanation)}</p>` : "") +
       `<p class="src">المرجع: ${esc(q.reference)}</p></details></section>`).join("\n"),
   });
