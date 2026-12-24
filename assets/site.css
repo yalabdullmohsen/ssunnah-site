@@ -179,3 +179,27 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 /* صفحة المصحف تظهر كاملة دائمًا: لا يغطي شريط التحميل أسفلها، ولا تقطع البطاقة سطرًا من الآيات */
 @media(max-width:899px){.expand .shot{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .new img{aspect-ratio:480/1044;border-radius:22px;border-bottom:1px solid var(--line);margin-bottom:28px}
+/* الصفحات الفرعية */
+.skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:10;background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px}
+.skip:focus{top:12px}
+.phead{background:var(--hero);color:#F7F4EC;padding:calc(104px + env(safe-area-inset-top)) 0 56px}
+.phead .w{display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center}
+.phead h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.35;margin:8px 0 14px;text-wrap:balance}
+.phead p{color:#E3E8DE;margin-bottom:24px;max-width:34em}
+.crumbs{font-size:.92rem;color:#E3E8DE}
+.crumbs a{color:#F7F4EC;display:inline-block;padding:8px 0}
+.phead .dev{width:min(100%,260px);margin-inline:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;padding-top:40px;padding-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px 28px}
+.card h2{font-size:1.25rem;margin-bottom:10px;color:var(--green)}
+.card ul{padding-inline-start:1.2em}
+.note{color:var(--soft);margin-top:12px}
+.qr{text-align:center;margin:24px 0}
+.qr img{display:inline-block;background:#fff;padding:10px;border-radius:14px;max-width:180px;height:auto}
+.more{padding-top:36px;padding-bottom:12px}
+.more h2{font-size:1.25rem;margin-bottom:12px}
+.more ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
+.more a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none}
+.more a[aria-current]{border-color:var(--green);font-weight:700}
+.sub footer a{color:inherit;display:inline-block;padding:8px 0}
+@media(max-width:760px){.phead .w{grid-template-columns:1fr}.phead .dev{width:210px}}
