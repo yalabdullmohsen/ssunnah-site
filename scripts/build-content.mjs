@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -22,16 +23,58 @@ export const lessonsOf = (s) => s.lessons.filter((l) => !TEMPLATED.some((r) => r
 export const QUIZ_FILE = "quiz/منقول_من_الأسئلة-edu.json";
 const QUIZ_SECTIONS = ["العقيدة", "القرآن", "التفسير", "علوم القرآن", "السيرة", "الأنبياء", "الصحابة", "الحديث", "الآداب", "الأخلاق", "الأذكار", "التاريخ"];
 const QUIZ_COUNT = 24;
+const FIQH = ["الفقه", "الصلاة", "الصيام", "الطهارة", "الحج", "الزكاة"];
+// أسئلة استُبعدت بالقراءة واحدًا واحدًا، ولا يلتقطها فحص آلي. لا يُصلَح نصها هنا بل في بيانات التطبيق.
+export const QUIZ_HELD = {
+  "seed-qa-493": "الجواب متناقض: «ثوابهما واحد» ثم تفضيل أحدهما",
+  "seed-qa-541": "التقييد بـ«قبل النوم» ليس في الحديث المذكور مرجعًا",
+  "seed-qa-205": "«وقالها أيضًا لجعفر» ثم يذكر لفظًا آخر",
+  "seed-qa-282": "مكرر لـ seed-qa-298 (حكم الكذب)",
+  "seed-qa-477": "مرجع «الترمذي 2390» لا يوافق حديث «تهادوا تحابوا»",
+  "seed-qa-257": "ينسب الذكر 33 مرة بعد الصلاة إلى حديث لا يدل عليه",
+  "seed-qa-511": "مرجع «مسلم 93» للفظ «آمنوا بالقدر خيره وشره» لا يوافقه (حديث جبريل: مسلم 8)",
+  "seed-qa-395": "عبارة مختلة: «فضل أسرى بدر وأثر فدائهم»",
+  "seed-qa-480": "حكمان متناقضان في مصافحة المرأة الأجنبية",
+  "seed-qa-481": "«وأثقلها في الميزان» دعوى لا يسندها الحديث المذكور",
+  "seed-qa-515": "الجواب عن «قبل النوم» والحديث المستشهد به في الصباح والمساء",
+  "seed-qa-314": "حكم فقهي (أبواب الفقه خارج الصفحة)",
+};
+const BROKEN_ANSWER = [
+  ["عبارة عامة بدل الدليل", /ثابتة? في [^.]{0,80}المعتمدة|أجمع عليها أهل السنة والجماعة في كتب|المأثورة في الكتاب والسنة عند أهل العلم/],
+  ["نص آية مفقود", /نص الآية \(Tanzil\): \(|قال تعالى — [^«﴿{]*: [٠-٩0-9]+[^«﴿{]*$/],
+  ["قوسان فارغان", /\(\s*\)|«\s*»|﴿\s*﴾|\{\s*\}/],
+];
+// مرجع قرآني في الجواب لا يظهر في حقل المرجع = مرجعان متعارضان.
+const ayahRefs = (text, names) =>
+  [...text.matchAll(/([\u0621-\u064A]+(?: [\u0621-\u064A]+)?): ([٠-٩0-9]+)/g)]
+    .map(([, n, a]) => [names.find((x) => n === x || n.endsWith(` ${x}`)), a.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))])
+    .filter(([n]) => n).map((r) => r.join(":"));
+export function quizDefect(q, names, quran) {
+  if (QUIZ_HELD[q.id]) return QUIZ_HELD[q.id];
+  const text = [q.answer, q.explanation].filter(Boolean).join("\n");
+  for (const [why, re] of BROKEN_ANSWER) if ([q.answer, q.explanation].some((t) => t && re.test(t))) return why;
+  const cited = ayahRefs(q.reference, names);
+  if (cited.length && ayahRefs(text, names).some((r) => !cited.includes(r))) return "مرجعان متعارضان";
+  if (badQuotes(text, quran).length) return "اقتباس لا يطابق المصحف";
+}
 
 export function load(dir) {
   const j = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
   const surahs = j("quran/surah-stories.json").filter((s) => s.source && s.namingReason);
-  const people = j("quran/people.json").filter((p) => p.definition && p.occurrences?.length);
-  const prophets = j("sirah/prophets-knowledge.json").filter((p) => p.review_status === "verified" && p.sources?.length);
+  const quran = loadQuran(dir);
+  const names = surahs.map((s) => s.name);
+  // الشخصيات لا تُنشر (نصوصها مبتورة وبلا مصدر)؛ تُقرأ للربط بين السورة والنبي وللتحويلات.
+  const people = j("quran/people.json").filter((p) => p.prophetSlug && p.occurrences?.length);
+  const prophets = [], held = [];
+  for (const p of j("sirah/prophets-knowledge.json").filter((p) => p.review_status === "verified" && p.sources?.length)) {
+    const bad = [...badEvidences(p.evidences, quran), ...p.sections.flatMap((s) => badQuotes(s.body, quran))];
+    if (bad.length) held.push({ slug: p.meta.slug, title: p.title, bad }); else prophets.push(p);
+  }
   // سؤال موثق: معتمد تحريريًا ومرجعه برقم. تُترك أبواب الفقه، ويُوزَّع بالتناوب على الأبواب.
   const pool = j(QUIZ_FILE)
     .filter((q) => q.status === "approved" && q.documentation_status === "sourced" && q.editorial_review_status === "approved")
-    .filter((q) => /[0-9٠-٩]/.test(q.reference || "") && q.source_class !== "fiqh")
+    .filter((q) => /[0-9٠-٩]/.test(q.reference || "") && q.source_class !== "fiqh" && !FIQH.includes(q.section))
+    .filter((q) => !quizDefect(q, names, quran))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const bySection = new Map();
   for (const q of pool) (bySection.get(q.section) || bySection.set(q.section, []).get(q.section)).push(q);
@@ -40,7 +83,7 @@ export function load(dir) {
   for (let i = 0; quiz.length < QUIZ_COUNT && i < pool.length; i++)
     for (const s of order) if (quiz.length < QUIZ_COUNT && bySection.get(s)[i]) quiz.push(bySection.get(s)[i]);
   quiz.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
-  return { surahs, people, prophets, quiz };
+  return { surahs, people, prophets, held, quiz };
 }
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -53,7 +96,9 @@ const template = () => {
 };
 let T;
 
-const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/quran/people/", "شخصيات القرآن"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
+const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
+
+const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
 const sectionNav = (current) =>
   `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${SECTIONS.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
@@ -62,7 +107,7 @@ const pager = (prev, next) =>
     ? `<nav class="pager" aria-label="التنقل">${prev ? `<a rel="prev" href="${prev[0]}"><small>السابق</small>${esc(prev[1])}</a>` : "<span></span>"}${next ? `<a rel="next" href="${next[0]}"><small>التالي</small>${esc(next[1])}</a>` : ""}</nav>`
     : "";
 
-function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide }) {
+function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, tanzil }) {
   const url = BASE + path;
   const trail = [["/", "سُنّة"], ...crumbs, [path, h1]];
   const ld = {
@@ -112,7 +157,7 @@ ${body}
 </article>
 ${sectionNav(section)}
 </main>
-${T.footer}
+${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
 </body>
 </html>
 `;
@@ -132,12 +177,12 @@ export function render({ surahs, people, prophets, quiz }) {
   const surahBy = new Map(surahs.map((s) => [s.number, s]));
   const sName = (n) => surahBy.get(n)?.name ?? String(n);
   const sPath = (s) => `/quran/surah-stories/${s.number}/`;
-  const prophetSlugs = new Set(prophets.map((p) => p.meta.slug));
+  const prophetBy = new Map(prophets.map((p) => [p.meta.slug, p]));
 
   const sCrumb = ["/quran/surah-stories/", "قصص السور"];
   surahs.forEach((s, i) => {
     const lessons = lessonsOf(s);
-    const here = people.filter((p) => p.occurrences.some((o) => o.surah === s.number));
+    const here = [...new Set(people.filter((p) => prophetBy.has(p.prophetSlug) && p.occurrences.some((o) => o.surah === s.number)).map((p) => p.prophetSlug))];
     const prev = surahs[i - 1], next = surahs[i + 1];
     const facts = `سورة ${s.name}: ${s.revelationPlace}، وعدد آياتها ${s.ayahCount}.`;
     add({
@@ -152,7 +197,7 @@ export function render({ surahs, people, prophets, quiz }) {
         block("دروس منها", lessons.length ? list(lessons) : "") +
         block("فضلها", s.virtues ? `<p>${esc(s.virtues)}</p>` : "") +
         `<p class="src">المصدر: ${esc(s.source)}</p>\n` +
-        block("شخصيات ذُكرت فيها", here.length ? links(here.map((p) => [`/quran/people/${p.slug}/`, p.nameAr])) : "") +
+        block("أنبياء ذُكروا فيها", here.length ? links(here.map((k) => [`/prophets/${k}/`, prophetBy.get(k).title])) : "") +
         pager(prev && [sPath(prev), `سورة ${prev.name}`], next && [sPath(next), `سورة ${next.name}`]),
     });
   });
@@ -162,36 +207,6 @@ export function render({ surahs, people, prophets, quiz }) {
     desc: `سور القرآن الكريم (${surahs.length} سورة): سبب تسمية كل سورة وموضوعاتها وقصصها، مع ذكر المصدر.`,
     h1: "قصص السور", lead: "سبب التسمية والموضوعات والقصص لكل سورة، مع ذكر المصدر.",
     body: links(surahs.map((s) => [sPath(s), `${s.number}. ${s.name}`, s.revelationPlace]), "links grid"),
-  });
-
-  const pCrumb = ["/quran/people/", "شخصيات القرآن"];
-  const pPath = (p) => `/quran/people/${p.slug}/`;
-  people.forEach((p, i) => {
-    const prev = people[i - 1], next = people[i + 1];
-    const bySurah = new Map();
-    for (const o of p.occurrences) (bySurah.get(o.surah) || bySurah.set(o.surah, []).get(o.surah)).push(o.ayah);
-    const occ = [...bySurah].sort((a, b) => a[0] - b[0])
-      .map(([n, a]) => [`/quran/surah-stories/${n}/`, `سورة ${sName(n)}`, `${a.length > 1 ? "الآيات" : "الآية"} ${[...new Set(a)].sort((x, y) => x - y).join("، ")}`]);
-    add({
-      path: pPath(p), section: pCrumb[0], deep: `quran/people/${p.slug}`, crumbs: [pCrumb],
-      title: fit(60, `${p.nameAr} في القرآن: التعريف ومواضع الذكر | سُنّة`, `${p.nameAr} في القرآن الكريم | سُنّة`, p.nameAr),
-      desc: fit(155, `${p.nameAr} في القرآن الكريم: التعريف والدروس ومواضع الذكر في السور: ${[...bySurah.keys()].sort((a, b) => a - b).map(sName).join("، ")}.`, `${p.nameAr} في القرآن الكريم: التعريف والدروس ومواضع الذكر بالسورة والآية.`),
-      h1: p.nameAr, lead: "من شخصيات القرآن الكريم",
-      body:
-        block("التعريف", `<p>${esc(p.definition)}</p>`) +
-        block("الدروس", p.lessons.length ? list(p.lessons) : "") +
-        block("مواضع الذكر في القرآن الكريم", links(occ, "links grid")) +
-        (prophetSlugs.has(p.prophetSlug) ? `<p><a href="/prophets/${p.prophetSlug}/">${esc(`قصة ${p.nameAr} في قصص الأنبياء`)}</a></p>\n` : "") +
-        pager(prev && [pPath(prev), prev.nameAr], next && [pPath(next), next.nameAr]),
-    });
-  });
-  const groups = [["الأنبياء", (p) => p.category === "prophet"], ["الصالحون", (p) => p.category === "righteous"], ["الطغاة", (p) => p.category === "tyrant"], ["شخصيات أخرى", (p) => !["prophet", "righteous", "tyrant"].includes(p.category)]];
-  add({
-    path: pCrumb[0], section: pCrumb[0], deep: "quran/people", crumbs: [], wide: true,
-    title: titled("شخصيات القرآن الكريم ومواضع ذكرها"),
-    desc: `${people.length} من شخصيات القرآن الكريم: التعريف بكل شخصية ودروسها ومواضع ذكرها بالسورة والآية.`,
-    h1: "شخصيات القرآن", lead: "التعريف والدروس ومواضع الذكر بالسورة والآية.",
-    body: groups.map(([n, f]) => block(n, links(people.filter(f).map((p) => [pPath(p), p.nameAr]), "links grid"))).join(""),
   });
 
   const rCrumb = ["/prophets/", "قصص الأنبياء"];
@@ -210,16 +225,14 @@ export function render({ surahs, people, prophets, quiz }) {
         `<details class="src"><summary>مصادر هذا القسم</summary>${list(s.sources.map((x) => [x.author, x.book, x.locator].filter(Boolean).join("، ")))}</details>`));
     const ayat = p.evidences.filter((e) => e.type === "ayah" && e.text)
       .map((e) => `<li><p class="ayah">﴿${esc(e.text)}﴾</p><small>سورة ${esc(sName(e.surah))}: ${e.from}${e.to > e.from ? `–${e.to}` : ""}</small></li>`).join("");
-    const person = people.find((x) => x.prophetSlug === p.meta.slug);
     add({
-      path: rPath(p), section: rCrumb[0], deep: `prophets/${p.meta.slug}`, crumbs: [rCrumb],
+      path: rPath(p), tanzil: Boolean(ayat), section: rCrumb[0], deep: `prophets/${p.meta.slug}`, crumbs: [rCrumb],
       title: titled(`قصة ${p.title}`),
       desc: fit(155, `قصة ${p.title}: التعريف وأحداث القصة وآيات ذكره في القرآن الكريم، مع مصدر كل قسم.`, `قصة ${p.title} مع مصادرها.`),
       h1: `قصة ${p.title}`, lead: "مع آيات القرآن الكريم ومصدر كل قسم.",
       body: parts.join("") +
         (ayat ? `<details class="verses"><summary>آيات الشاهد (${p.evidences.length})</summary><ul>${ayat}</ul></details>\n` : "") +
         block("المصادر", list(p.sources.map((x) => [x.author, x.book, x.locator].filter(Boolean).join("، ")))) +
-        (person ? `<p><a href="${pPath(person)}">${esc(person.nameAr)}: مواضع الذكر في القرآن الكريم</a></p>\n` : "") +
         pager(prev && [rPath(prev), prev.title], next && [rPath(next), next.title]),
     });
   });
@@ -244,6 +257,31 @@ export function render({ surahs, people, prophets, quiz }) {
   return out;
 }
 
+// عناوين الموقع القديم: أسماء بديلة للأنبياء (من ROUTE_TEMPLATE_MAP) وصفحات الشخصيات التي لها صفحة نبي.
+const ALIASES = { ishaq: "is-haq", ishaaq: "is-haq", alyasa: "al-yasa", "al-yasaa": "al-yasa", zakariya: "zakariyya", zakaria: "zakariyya" };
+export function redirects({ people, prophets }) {
+  const published = new Map(prophets.map((p) => [p.meta.slug, p.title]));
+  const pairs = [
+    ...Object.entries(ALIASES).map(([from, to]) => [`/prophets/${from}/`, to]),
+    ...people.map((p) => [`/quran/people/${p.slug}/`, p.prophetSlug]),
+  ].filter(([, to]) => published.has(to));
+  return new Map(pairs.map(([from, to]) => [from, `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>انتقلت الصفحة | سُنّة</title>
+<link rel="canonical" href="${BASE}/prophets/${to}/">
+<meta http-equiv="refresh" content="0; url=/prophets/${to}/">
+<link rel="stylesheet" href="/assets/site.css?v=14">
+</head>
+<body class="sub">
+<main class="w read"><p>انتقلت الصفحة إلى <a href="/prophets/${to}/">قصة ${esc(published.get(to))}</a>.</p></main>
+</body>
+</html>
+`]));
+}
+
 const between = (text, block, anchor) => {
   const re = /<!--content:start-->[\s\S]*?<!--content:end-->\n/;
   const wrapped = `<!--content:start-->\n${block}\n<!--content:end-->\n`;
@@ -259,7 +297,8 @@ const patch = (file, block, anchor) => {
 export function build(dataDir) {
   const data = load(dataDir);
   const pages = render(data);
-  for (const [path, html] of pages) {
+  const moved = redirects(data);
+  for (const [path, html] of [...pages, ...moved]) {
     mkdirSync(join(ROOT, path), { recursive: true });
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
@@ -269,13 +308,13 @@ export function build(dataDir) {
   const llms = join(ROOT, "llms.txt");
   const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
-  return { data, pages };
+  return { data, pages, moved };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv[2]) { console.error("الاستعمال: node scripts/build-content.mjs <مجلد Data>"); process.exit(2); }
-  const { data, pages } = build(process.argv[2]);
-  console.log({ pages: pages.size, surahs: data.surahs.length, people: data.people.length, prophets: data.prophets.length, quiz: data.quiz.length,
+  const { data, pages, moved } = build(process.argv[2]);
+  console.log({ pages: pages.size, surahs: data.surahs.length, redirects: moved.size, prophets: data.prophets.length, quiz: data.quiz.length, heldProphets: data.held.map((h) => h.slug),
     omittedLessons: data.surahs.reduce((n, s) => n + s.lessons.length - lessonsOf(s).length, 0),
     surahsWithoutLessons: data.surahs.filter((s) => !lessonsOf(s).length).length });
 }
