@@ -88,13 +88,8 @@ export function load(dir) {
   quiz.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
   // فضل الأذكار: كل عنصر مع نص حديثه كاملًا من الصحيحين برقمه.
   const fadl = j("adhkar/adhkar-fadl.json");
-  const books = new Map();
-  const hadithText = (file, n) => {
-    const name = file.split("/").at(-1);
-    if (!books.has(name)) books.set(name, new Map(j(`hadith/${name}`).hadiths.map((h) => [h.n, h.t])));
-    return books.get(name).get(n);
-  };
-  fadl.items = fadl.items.map((x) => ({ ...x, hadith: hadithText(x.repoFile, x.repoN) }));
+  // لا يُنشر على الموقع عنصر يخصّ عنوانه ذكرًا بعينه وحديثه في الذكر عمومًا، حتى يراجعه مختص.
+  fadl.items = fadl.items.filter((x) => !FADL_HELD.has(`${x.repoFile.split("/").at(-1)}:${x.repoN}`));
   return { surahs, people, prophets, held, quiz, fadl };
 }
 
@@ -122,8 +117,9 @@ let T;
 const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
 
 const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
-// صفحات تُربط من فهارس المحتوى المولّدة فقط، لا من الصفحات اليدوية.
+// صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
 export const FADL = "/adhkar/fadl/";
+export const FADL_HELD = new Set(["bukhari.json:6407"]);
 const HUB_SECTIONS = [...SECTIONS, [FADL, "فضل الأذكار"]];
 const sectionNav = (current, items = SECTIONS) =>
   `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${items.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
@@ -302,12 +298,11 @@ export function render({ surahs, people, prophets, quiz, fadl }) {
   add({
     path: FADL, section: FADL, deep: "adhkar", crumbs: [["/adhkar/", "الأذكار"]],
     title: titled("فضل الأذكار من صحيح البخاري ومسلم"),
-    desc: `${fadl.items.length} حديثًا في فضل الأذكار من صحيح البخاري وصحيح مسلم، مع الذكر ونص الحديث كاملًا ورقمه ودرجته.`,
-    h1: "فضل الأذكار", lead: "الذكر وما ورد في فضله، ثم نص الحديث كاملًا برقمه.",
+    desc: `${fadl.items.length} حديثًا في فضل الأذكار من صحيح البخاري وصحيح مسلم، مع الذكر ورقم الحديث ودرجته.`,
+    h1: "فضل الأذكار", lead: "الذكر وما ورد فيه من صحيح البخاري ومسلم، برقم الحديث.",
     body:
       fadl.items.map((x) =>
-        `<section class="qa" id="${esc(x.id)}"><h2>${esc(x.dhikr)}</h2><p>${esc(fadl.prefix)}«${esc(x.fadl)}»</p><p class="src">${esc(x.source)} · الدرجة: ${esc(x.grade)}</p>` +
-        `<details><summary>نص الحديث كاملًا</summary><p>${esc(x.hadith)}</p></details></section>`).join("\n") +
+        `<section class="qa" id="${esc(x.id)}"><h2>${esc(x.dhikr)}</h2><p>${esc(fadl.prefix)}«${esc(x.fadl)}»</p><p class="src">${esc(x.source)} · الدرجة: ${esc(x.grade)}</p></section>`).join("\n") +
       `\n<p class="src">النسخة الرقمية لنص الصحيحين من مشروع <a href="https://github.com/fawazahmed0/hadith-api">fawazahmed0/hadith-api</a> (رخصة Unlicense). <a href="/sources/">مصادر المحتوى</a></p>\n`,
   });
   return out;
@@ -360,13 +355,13 @@ export function build(dataDir) {
   }
   patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
   for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
-    patch(f, sectionNav(), "</main>");
+    patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
   patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
   for (const [path] of TOOLS.filter(([p]) => p !== "/quiz/")) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
   const llms = join(ROOT, "llms.txt");
-  const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
-  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
+  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
   return { data, pages, moved };
 }
 
