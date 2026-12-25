@@ -19,10 +19,10 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 /* top corner */
 .top{position:absolute;inset:0 0 auto 0;z-index:5;padding-top:max(14px,env(safe-area-inset-top))}
 .top .w{display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:8px;color:#F7F4EC;text-decoration:none;font-weight:700;font-size:1.15rem}
+.brand{min-height:44px;display:flex;align-items:center;gap:8px;color:#F7F4EC;text-decoration:none;font-weight:700;font-size:1.15rem}
 .brand svg{width:26px;height:26px;color:#D9C089}
 .top .btn.sm{background:#F7F4EC;color:#123B2C;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);min-height:44px;padding:0 22px}
-.top nav{display:none;gap:22px;align-items:center;margin-inline:auto 22px}.top nav a{color:#E3E8DE;text-decoration:none;font-size:.95rem;min-height:44px;display:inline-flex;align-items:center}.top nav a:hover{text-decoration:underline}
+.top nav{display:none;gap:22px;align-items:center;margin-inline:auto 22px}.top nav a{color:#E3E8DE;text-decoration:none;font-size:.95rem;min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}.top nav a:hover{text-decoration:underline}
 @media(min-width:900px){.top nav{display:flex}.top .w{gap:0}}
 /* device */
 /* الإطار يتبع الشاشة لا العكس: عرض الشاشة نسبة من الجهاز نفسه، ونسبتها 480/1044 كاللقطات، فلا يُقص طرف (كان padding يُحسب من عرض الأب) */
@@ -135,7 +135,7 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 @media(max-width:700px){.nums{grid-template-columns:repeat(2,1fr)}}
 /* faq trust last */
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}
-.faq summary{cursor:pointer;font-weight:700;font-size:1.1rem;list-style-position:inside}
+.faq summary{cursor:pointer;min-height:44px;padding-block:7px;font-weight:700;font-size:1.1rem;list-style-position:inside}
 .faq p{color:var(--soft);margin-top:8px}
 .trust{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,64px);padding-block:clamp(40px,7vw,90px)}
 .trust h2{font-size:1.6rem;margin-bottom:8px}.trust p{color:var(--soft)}
@@ -172,7 +172,7 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .phead h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.35;margin:8px 0 14px;text-wrap:balance}
 .phead p{color:#E3E8DE;margin-bottom:24px;max-width:34em}
 .crumbs{font-size:.92rem;color:#E3E8DE}
-.crumbs a{color:#F7F4EC;display:inline-block;padding:8px 0}
+.crumbs a{color:#F7F4EC;display:inline-block;min-width:44px;min-height:44px;padding:8px 0;text-align:center}
 .phead .dev{width:min(100%,260px);margin-inline:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;padding-top:40px;padding-bottom:12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px 28px}
@@ -186,7 +186,7 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .more ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0}
 .more a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none}
 .more a[aria-current]{border-color:var(--green);font-weight:700}
-.sub footer a{color:inherit;display:inline-block;padding:8px 0}
+footer a{display:inline-block;min-width:44px;min-height:44px;padding-block:8px;text-align:center}.sub footer a{color:inherit}
 @media(max-width:760px){.phead .w{grid-template-columns:1fr}.phead .dev{width:210px}}
 /* صفحات القراءة المولّدة (scripts/build-content.mjs) */
 .read-head .w{grid-template-columns:1fr}.read-head{padding-bottom:36px}.read-head p{margin-bottom:0}
