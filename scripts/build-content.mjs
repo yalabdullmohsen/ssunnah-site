@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
+import { buildDiscovery } from "./build-discovery.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -362,6 +363,7 @@ export function build(dataDir) {
   const llms = join(ROOT, "llms.txt");
   const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  buildDiscovery(ROOT);
   return { data, pages, moved };
 }
 
