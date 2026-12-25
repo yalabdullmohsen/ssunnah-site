@@ -29,10 +29,12 @@
 - [طرق حساب مواقيت الصلاة](https://ssunnah.com/prayer-method/)
 - [الأخطاء والتصحيح](https://ssunnah.com/corrections/)
 - [المجاني وما يعمل بلا إنترنت](https://ssunnah.com/free/)
+
 <!--content:start-->
 ## محتوى للقراءة
 
 - [قصص السور](https://ssunnah.com/quran/surah-stories/)
 - [قصص الأنبياء](https://ssunnah.com/prophets/)
 - [اختبر معلوماتك](https://ssunnah.com/quiz/)
+- [فضل الأذكار](https://ssunnah.com/adhkar/fadl/)
 <!--content:end-->
