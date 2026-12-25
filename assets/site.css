@@ -114,7 +114,7 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 .new:not(.has-img){padding-bottom:28px}
 .new.has-img{grid-column:span 3}
 .new.feat{grid-column:span 4;background:var(--hero);border-color:transparent;color:#F7F4EC;padding:40px}
-.new.feat h3{font-size:clamp(1.7rem,3vw,2.5rem)}.new.feat p{color:#DCE6DE;font-size:1.1rem;max-width:28em}.new.feat .tag{color:#D9C089;border-color:rgba(217,192,137,.4)}
+.new.feat h3{font-size:clamp(1.7rem,3vw,2.5rem)}.new.feat p{color:#DCE6DE;font-size:1.1rem;max-width:28em}.new.feat .tag{color:var(--gold);background:var(--surface);border-color:transparent}
 .new .ic{width:44px;height:44px;color:var(--green);margin-bottom:14px}
 .new.feat .ic{color:#D9C089;width:56px;height:56px}
 @media(max-width:900px){.new,.new.feat,.new.has-img{grid-column:span 6}.new.feat{padding:28px}.new img{width:min(100%,200px)}}
@@ -218,6 +218,7 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .read .links.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
 .read .links a{display:flex;flex-direction:column;justify-content:center;height:100%;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
 .read .links small{color:var(--soft)}
+.read.wide[aria-labelledby=free-tools]{margin-bottom:48px}
 .verses{margin-bottom:32px}.verses ul{list-style:none;padding:0}.verses li{border-bottom:1px solid var(--line);padding:12px 0}.verses small{color:var(--soft)}
 .ayah{font-size:1.2rem;line-height:2.4}
 .qa{border-bottom:1px solid var(--line);padding-bottom:12px}.qa h2{font-size:1.15rem;color:var(--ink)}
