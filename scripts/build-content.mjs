@@ -116,18 +116,31 @@ const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/",
 const sectionNav = (current) =>
   `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${SECTIONS.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
+// الأدوات المجانية: مصدر واحد لبطاقات الرئيسية وللتنقل بين الأدوات.
+const TOOLS = [
+  ["/hifz-review/", "جدول المراجعة", "جدول يومي موزع على محفوظك."],
+  ["/ramadan/", "ختمة رمضان", "صفحات كل يوم على الصلوات الخمس."],
+  ["/khatma/group/", "الختمة الجماعية", "وزّع الأجزاء على مجموعتك برابط."],
+  ["/hijri/", "التاريخ الهجري", "تاريخ اليوم ومحوّل هجري وميلادي."],
+  ["/quiz/", "اختبر معلوماتك", "أسئلة وأجوبتها مع المراجع."],
+];
+const toolsNav = (current) =>
+  `<nav class="w more" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2><ul>${TOOLS.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
+
 const pager = (prev, next) =>
   prev || next
     ? `<nav class="pager" aria-label="التنقل">${prev ? `<a rel="prev" href="${prev[0]}"><small>السابق</small>${esc(prev[1])}</a>` : "<span></span>"}${next ? `<a rel="next" href="${next[0]}"><small>التالي</small>${esc(next[1])}</a>` : ""}</nav>`
     : "";
 
-function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, tanzil }) {
+function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, tanzil, tool }) {
   const url = BASE + path;
   const trail = [["/", "سُنّة"], ...crumbs, [path, h1]];
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Article", headline: h1, description: desc, inLanguage: "ar", mainEntityOfPage: url, image: `${BASE}/assets/og.png`, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } },
+      tool
+        ? { "@type": "WebApplication", "@id": url, url, name: h1, description: desc, inLanguage: "ar", applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } }
+        : { "@type": "Article", headline: h1, description: desc, inLanguage: "ar", mainEntityOfPage: url, image: `${BASE}/assets/og.png`, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } },
       { "@type": "BreadcrumbList", itemListElement: trail.map(([h, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: BASE + h })) },
     ],
   };
@@ -171,7 +184,7 @@ ${T.symbol}
 ${body}
 <aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
 </article>
-${sectionNav(section)}
+${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
 </body>
@@ -265,7 +278,7 @@ export function render({ surahs, people, prophets, quiz }) {
   });
 
   add({
-    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [],
+    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [], tool: true,
     title: titled("أسئلة دينية وأجوبتها مع المراجع"),
     desc: `${quiz.length} سؤالًا في ${[...new Set(quiz.map((q) => q.section))].slice(0, 4).join(" و")} وغيرها، مع الجواب ومرجعه.`,
     h1: "اختبر معلوماتك", lead: "فكّر في الجواب ثم اضغط لإظهاره. لكل سؤال مرجعه.",
@@ -302,16 +315,16 @@ export function redirects({ people, prophets }) {
 `]));
 }
 
-const between = (text, block, anchor) => {
-  const re = /<!--content:start-->[\s\S]*?<!--content:end-->\n/;
-  const wrapped = `<!--content:start-->\n${block}\n<!--content:end-->\n`;
+const between = (text, block, anchor, name = "content") => {
+  const re = new RegExp(`<!--${name}:start-->[\\s\\S]*?<!--${name}:end-->\n`);
+  const wrapped = `<!--${name}:start-->\n${block}\n<!--${name}:end-->\n`;
   if (re.test(text)) return text.replace(re, () => wrapped);
   if (!text.includes(anchor)) throw new Error(`لا يوجد موضع الإدراج: ${anchor}`);
   return text.replace(anchor, () => wrapped + anchor);
 };
-const patch = (file, block, anchor) => {
+const patch = (file, block, anchor, name) => {
   const f = join(ROOT, file);
-  writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor));
+  writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor, name));
 };
 
 export function build(dataDir) {
@@ -325,6 +338,9 @@ export function build(dataDir) {
   patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
   for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
     patch(f, sectionNav(), "</main>");
+  const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
+  patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
+  for (const [path] of TOOLS.filter(([p]) => p !== "/quiz/")) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
   const llms = join(ROOT, "llms.txt");
   const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);

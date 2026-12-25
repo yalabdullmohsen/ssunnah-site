@@ -1,11 +1,11 @@
 // عامل خدمة صغير: الصفحات المزارة والأساسية تعمل بلا إنترنت. لا طرف ثالث.
 // ارفع رقم VERSION عند تغيير هذا الملف أو قائمة CORE ليُحذف الكاش السابق.
-const VERSION = 3;
+const VERSION = 4;
 const CACHE = `sunnah-v${VERSION}`;
 const WAIT_MS = 4000;
 const CORE = [
   "/", "/ramadan/", "/quiz/", "/offline.html",
-  "/assets/site.css?v=13", "/assets/site.css?v=14", "/assets/khatma.js", "/assets/site.js?v=6", "/assets/pwa.js",
+  "/assets/site.css?v=13", "/assets/site.css?v=14", "/assets/khatma.js", "/assets/site.js?v=7", "/assets/pwa.js",
   "/assets/cairo-Regular.woff2", "/assets/cairo-Bold.woff2", "/assets/icon.svg",
 ];
 
