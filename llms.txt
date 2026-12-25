@@ -35,4 +35,5 @@
 - [قصص السور](https://ssunnah.com/quran/surah-stories/)
 - [قصص الأنبياء](https://ssunnah.com/prophets/)
 - [اختبر معلوماتك](https://ssunnah.com/quiz/)
+- [فضل الأذكار](https://ssunnah.com/adhkar/fadl/)
 <!--content:end-->

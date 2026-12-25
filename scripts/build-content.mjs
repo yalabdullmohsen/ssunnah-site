@@ -86,7 +86,11 @@ export function load(dir) {
   for (let i = 0; quiz.length < QUIZ_COUNT && i < pool.length; i++)
     for (const s of order) if (quiz.length < QUIZ_COUNT && bySection.get(s)[i]) quiz.push(bySection.get(s)[i]);
   quiz.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
-  return { surahs, people, prophets, held, quiz };
+  // فضل الأذكار: كل عنصر مع نص حديثه كاملًا من الصحيحين برقمه.
+  const fadl = j("adhkar/adhkar-fadl.json");
+  // لا يُنشر على الموقع عنصر يخصّ عنوانه ذكرًا بعينه وحديثه في الذكر عمومًا، حتى يراجعه مختص.
+  fadl.items = fadl.items.filter((x) => !FADL_HELD.has(`${x.repoFile.split("/").at(-1)}:${x.repoN}`));
+  return { surahs, people, prophets, held, quiz, fadl };
 }
 
 // أسئلة «اختبر معلوماتك» المنشورة التي يذكر حقل مرجعها السورة برقم آية.
@@ -113,8 +117,12 @@ let T;
 const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
 
 const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
-const sectionNav = (current) =>
-  `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${SECTIONS.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
+// صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
+export const FADL = "/adhkar/fadl/";
+export const FADL_HELD = new Set(["bukhari.json:6407"]);
+const HUB_SECTIONS = [...SECTIONS, [FADL, "فضل الأذكار"]];
+const sectionNav = (current, items = SECTIONS) =>
+  `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${items.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
 // الأدوات المجانية: مصدر واحد لبطاقات الرئيسية وللتنقل بين الأدوات.
 const TOOLS = [
@@ -184,7 +192,7 @@ ${T.symbol}
 ${body}
 <aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
 </article>
-${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section)}
+${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
 </body>
@@ -199,7 +207,7 @@ const paras = (text) =>
     .map((l) => (/^[٠-٩]+\. /.test(l) && l.length < 100 ? `<h3>${esc(l)}</h3>` : `<p>${esc(l)}</p>`)).join("\n");
 const links = (items, cls = "links") => `<ul class="${cls}">${items.map(([h, n, small]) => `<li><a href="${h}">${esc(n)}${small ? `<small>${esc(small)}</small>` : ""}</a></li>`).join("")}</ul>`;
 
-export function render({ surahs, people, prophets, quiz }) {
+export function render({ surahs, people, prophets, quiz, fadl }) {
   T = template();
   const out = new Map();
   const add = (p) => out.set(p.path, page(p));
@@ -287,6 +295,16 @@ export function render({ surahs, people, prophets, quiz }) {
       (q.explanation && q.explanation !== q.answer ? `<p>${esc(q.explanation)}</p>` : "") +
       `<p class="src">المرجع: ${esc(q.reference)}</p></details></section>`).join("\n"),
   });
+  add({
+    path: FADL, section: FADL, deep: "adhkar", crumbs: [["/adhkar/", "الأذكار"]],
+    title: titled("فضل الأذكار من صحيح البخاري ومسلم"),
+    desc: `${fadl.items.length} حديثًا في فضل الأذكار من صحيح البخاري وصحيح مسلم، مع الذكر ورقم الحديث ودرجته.`,
+    h1: "فضل الأذكار", lead: "الذكر وما ورد فيه من صحيح البخاري ومسلم، برقم الحديث.",
+    body:
+      fadl.items.map((x) =>
+        `<section class="qa" id="${esc(x.id)}"><h2>${esc(x.dhikr)}</h2><p>${esc(fadl.prefix)}«${esc(x.fadl)}»</p><p class="src">${esc(x.source)} · الدرجة: ${esc(x.grade)}</p></section>`).join("\n") +
+      `\n<p class="src">النسخة الرقمية لنص الصحيحين من مشروع <a href="https://github.com/fawazahmed0/hadith-api">fawazahmed0/hadith-api</a> (رخصة Unlicense). <a href="/sources/">مصادر المحتوى</a></p>\n`,
+  });
   return out;
 }
 
@@ -337,20 +355,20 @@ export function build(dataDir) {
   }
   patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
   for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
-    patch(f, sectionNav(), "</main>");
+    patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
   patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
   for (const [path] of TOOLS.filter(([p]) => p !== "/quiz/")) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
   const llms = join(ROOT, "llms.txt");
-  const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
-  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
+  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
   return { data, pages, moved };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv[2]) { console.error("الاستعمال: node scripts/build-content.mjs <مجلد Data>"); process.exit(2); }
   const { data, pages, moved } = build(process.argv[2]);
-  console.log({ pages: pages.size, surahs: data.surahs.length, redirects: moved.size, prophets: data.prophets.length, quiz: data.quiz.length, heldProphets: data.held.map((h) => h.slug),
+  console.log({ pages: pages.size, surahs: data.surahs.length, redirects: moved.size, prophets: data.prophets.length, quiz: data.quiz.length, fadl: data.fadl.items.length, heldProphets: data.held.map((h) => h.slug),
     omittedLessons: data.surahs.reduce((n, s) => n + s.lessons.length - lessonsOf(s).length, 0),
     surahsWithoutLessons: data.surahs.filter((s) => !lessonsOf(s).length).length });
 }

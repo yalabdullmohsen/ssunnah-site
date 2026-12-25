@@ -3,7 +3,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
-import { ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc } from "./build-content.mjs";
+import { ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, FADL, FADL_HELD } from "./build-content.mjs";
 
 if (!process.argv[2]) { console.error("الاستعمال: node scripts/check-content.mjs <مجلد Data>"); process.exit(2); }
 const data = load(process.argv[2]);
@@ -50,6 +50,22 @@ for (const p of data.prophets) {
   has(`/prophets/${p.meta.slug}/`, [...sec.flatMap((s) => s.body.split("\n").map((l) => l.trim())), ...p.evidences.map((e) => e.text), ...[...p.sources, ...sec.flatMap((s) => s.sources)].flatMap((x) => [x.author, x.book, x.locator])]);
 }
 for (const q of data.quiz) has("/quiz/", [q.question, q.answer, q.explanation, q.reference]);
+
+// فضل الأذكار: كل حقل كما في البيانات، ونص الحديث كما في ملف الصحيح برقمه، والفضل من لفظ ذلك الحديث.
+const letters = (t) => t.replace(/[^\u0621-\u064A]/g, "").replace(/\u0640/g, "");
+const raw = (f) => JSON.parse(readFileSync(join(process.argv[2], f), "utf8"));
+const fadlRaw = raw("adhkar/adhkar-fadl.json");
+const fadlHtml = readFileSync(file(FADL), "utf8");
+for (const x of fadlRaw.items) {
+  if (FADL_HELD.has(`${x.repoFile.split("/").at(-1)}:${x.repoN}`)) { if (fadlHtml.includes(`id="${x.id}"`)) errors.push(`عنصر محجوب منشور ${x.id}`); continue; }
+  const h = raw(`hadith/${x.repoFile.split("/").at(-1)}`).hadiths.find((h) => h.n === x.repoN);
+  const t = h?.t;
+  if (!t) { errors.push(`حديث مفقود ${x.id}`); continue; }
+  if (!letters(t).includes(letters(x.fadl))) errors.push(`الفضل ليس من لفظ الحديث ${x.id}`);
+  if (x.grade !== "صحيح" || !/^صحيح (البخاري|مسلم) \(\d+\)$/.test(x.source) || !x.source.endsWith(`(${Math.trunc(h.a ?? h.n)})`)) errors.push(`عزو أو درجة ${x.id}`);
+  const part = fadlHtml.match(new RegExp(`<section class="qa" id="${x.id}">[\\s\\S]*?</section>`))?.[0] ?? "";
+  for (const v of [`<h2>${esc(x.dhikr)}</h2>`, `<p>${esc(fadlRaw.prefix)}«${esc(x.fadl)}»</p>`, `${esc(x.source)} · الدرجة: ${esc(x.grade)}`]) { strings++; if (!part.includes(v)) errors.push(`نص غير مطابق ${FADL} ${x.id}`); }
+}
 
 // روابط الأسئلة من صفحات السور تصل إلى سؤال موجود.
 const quizPage = readFileSync(file("/quiz/"), "utf8");
