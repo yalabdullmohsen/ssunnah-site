@@ -31,5 +31,5 @@ var n=document.createElement('p');n.className='plat';n.textContent='متاح ح�
 (function(){var v=[].slice.call(document.querySelectorAll('video[data-poster]'));
 function set(m){m.poster=m.getAttribute('data-poster')}
 if(!('IntersectionObserver' in window)){v.forEach(set);return}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){set(e.target);io.unobserve(e.target)}})},{rootMargin:'600px 0px'});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){set(e.target);io.unobserve(e.target)}})},{rootMargin:'1800px 0px'});
 v.forEach(function(m){io.observe(m)})})();

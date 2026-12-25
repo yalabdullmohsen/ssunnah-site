@@ -71,24 +71,10 @@ h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:0}
 .scene .inl{margin:26px auto 0;width:min(66vw,280px)}
 .js .scene .inl{display:none}
 @media(max-width:820px){.day .grid{grid-template-columns:1fr}.js .day .rail{display:none}.js .scene .inl{display:block}.scene{min-height:0;padding:56px 0}}
-/* expand */
-.expand{position:relative;height:260vh;height:260svh;background:var(--d5);color:#EFECE2}
-.expand .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.expand .cap{position:absolute;inset:clamp(20px,5vh,52px) 0 auto 0;text-align:center;padding:0 20px;z-index:2}
-.expand .cap h2{font-size:clamp(1.6rem,4.4vw,3.2rem);color:#fff;text-wrap:balance}
-.expand .cap p{color:#DCE2D8;max-width:30em;margin:6px auto 0;font-size:1.05rem}
-.expand .shot{position:absolute;inset:clamp(150px,24vh,210px) 0 0 0;background:var(--d5);clip-path:inset(16% 0% round 0)}
-.expand .shot img{width:100%;height:100%;object-fit:contain;object-position:50% 0}
-@supports (animation-timeline:view()){
-.expand{height:300vh;height:300svh}
-.expand .shot{animation:grow linear both;animation-timeline:view();animation-range:entry 55% cover 55%}
-.expand .cap{animation:capin linear both;animation-timeline:view();animation-range:entry 70% cover 45%}
-@keyframes grow{from{clip-path:inset(16% 0% round 0)}to{clip-path:inset(0% 0% round 0)}}
-@keyframes capin{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
-}
-@supports not (animation-timeline:view()){.expand{height:auto}.expand .pin{position:relative;height:min(100vh,820px);height:min(100svh,820px)}.expand .shot{clip-path:none}}
-@media(max-height:520px){.expand .cap p{display:none}.expand .shot{inset:clamp(70px,22vh,90px) 0 0 0}}
-@media(max-width:820px){.expand .shot{clip-path:inset(12% 0% round 0)}@supports (animation-timeline:view()){@keyframes grow{from{clip-path:inset(12% 0% round 0)}to{clip-path:inset(0% 0% round 0)}}}}
+
+
+
+
 /* sections */
 .sec{padding:clamp(72px,11vw,150px) 0}
 .sec>.w>h2,.sec .shead h2{font-size:clamp(1.9rem,4.6vw,3.6rem);max-width:16em;margin-bottom:12px;text-wrap:balance}
@@ -169,15 +155,14 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .js .rv{opacity:0;translate:0 18px;transition:opacity .35s ease-out,translate .35s ease-out}
 .js .rv.in{opacity:1;translate:0 0}
 .pause{position:absolute;inset:auto 14px 14px auto;z-index:6}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;translate:0 0}.dev .scr img+img{display:none}.expand .shot{clip-path:none}.expand{height:auto}.expand .pin{position:relative;height:min(100vh,820px);height:min(100svh,820px)}.expand .cap{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;translate:0 0}.dev .scr img+img{display:none}}
 @media(max-height:520px) and (orientation:landscape){.hero{padding:64px 0 20px}.hero h1{font-size:1.7rem;margin-bottom:8px}.hero p.lead{font-size:1rem;margin-bottom:12px}.hero .dev{width:min(100%,150px)}.hero .meta{display:none}.hero .qr{display:none}}
 .dev .scr video.clip{display:block;width:100%;height:100%;object-fit:cover;background:var(--surface)}
 .dev .scr video.clip+img,.dev .scr img+video.clip,.dev .scr video.clip+video.clip{position:absolute;inset:0;opacity:0;transition:opacity .3s}
 .dev .scr video.clip.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.dev .scr img+video.clip{display:none}}
 .plat{margin:.75rem 0 0;font-size:.95rem;opacity:.8}
-/* صفحة المصحف تظهر كاملة دائمًا: لا يغطي شريط التحميل أسفلها، ولا تقطع البطاقة سطرًا من الآيات */
-@media(max-width:899px){.expand .shot{bottom:calc(76px + env(safe-area-inset-bottom))}}
+
 .new img{aspect-ratio:480/1044;border-radius:22px;border-bottom:1px solid var(--line);margin-bottom:28px}
 /* الصفحات الفرعية */
 .skip{position:absolute;inset-inline-start:12px;top:-80px;z-index:10;background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px}
@@ -226,3 +211,15 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .pager a{display:flex;flex-direction:column;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
 .pager small{color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 24px;margin-top:32px}.cta p{margin:0}
+/* قسم المصحف: صفحات من التطبيق داخل إطار الهاتف؛ لا يغطي هاتف نص الآخر */
+.mus{background:radial-gradient(90% 60% at 50% 62%,#2A7358 0,#1F5C46 42%,#103A2B 100%);color:#F7F4EC;padding:clamp(56px,9vh,104px) 0;overflow:hidden}
+.mus .cap{text-align:center;padding:0 20px;margin-bottom:clamp(28px,5vh,52px)}
+.mus .cap h2{font-size:clamp(1.7rem,4.4vw,3.2rem);color:#fff;text-wrap:balance}
+.mus .cap p{color:#E6EBE3;max-width:30em;margin:8px auto 0;font-size:1.08rem}
+.trio{display:flex;justify-content:center;align-items:center;gap:clamp(24px,4vw,60px);padding:0 20px}
+.trio figure{margin:0;flex:none}
+.trio .main{width:min(78vw,320px)}
+.trio .side{display:none;width:clamp(180px,20vw,250px)}
+@media(min-width:760px){.trio .side{display:block}.trio .main{width:clamp(230px,26vw,320px)}}
+/* ريثما تصل الصورة: تدرج هادئ بدل شاشة بيضاء */
+.dev>.scr{background:linear-gradient(160deg,var(--d3),var(--d1))}
