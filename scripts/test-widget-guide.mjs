@@ -1,0 +1,24 @@
+// Keep the widget guide aligned with the landing page without losing its instructions.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html = readFileSync(new URL("../prayer-times/widget/index.html", import.meta.url), "utf8");
+const css = readFileSync(new URL("../assets/widget-guide.css", import.meta.url), "utf8");
+const instructions = ["افتح تطبيق سُنّة مرة واختر مدينتك.","اضغط مطولًا على مكان فارغ حتى تهتز الأيقونات.","اضغط «تعديل» ثم «إضافة أداة». وفي بعض الإصدارات الأقدم يظهر زر + مكانهما.","ابحث عن «سُنّة» واختر «الصلاة القادمة» والحجم المناسب.","اضغط «إضافة أداة» ثم «تم».","اضغط مطولًا على شاشة القفل، ثم «تخصيص».","اختر شاشة القفل، ثم «إضافة أدوات».","ابحث عن «سُنّة» واختر شكل الودجت.","أغلق القائمة ثم اضغط «تم».","افتح التطبيق وتأكد من اسم المدينة في صفحة الصلاة.","إن كان غير صحيح فغيّره من إعدادات الصلاة، ثم ارجع إلى الشاشة الرئيسية.","الودجت يقرأ المدينة المحفوظة في التطبيق، ولا يطلب موقعك بنفسه.","النظام هو الذي يقرر متى يحدّث الودجت، فقد يتأخر قليلًا.","افتح التطبيق مرة ليعيد إرسال المواقيت.","إن بقي على حاله فاحذف الودجت وأضفه من جديد، ولن تتأثر بياناتك في التطبيق."];
+assert.deepEqual([...html.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1]), instructions);
+assert.match(html, /<html lang="ar" dir="rtl">/);
+assert.match(html, /<link rel="canonical" href="https:\/\/ssunnah\.com\/prayer-times\/widget\/">/);
+assert.equal((html.match(/<h1\b/g)||[]).length,1);
+assert.match(html, /class="hero guide-hero"/);
+assert.match(html, /href="#guide-steps"/);
+assert.match(html, /id="guide-steps"/);
+assert.match(html, /assets\/widget-guide\.css\?v=1/);
+assert.match(html, /src="..\/..\/assets\/widget-prayer\.webp" width="1092" height="510" alt="[^"]+"/);
+assert.equal((html.match(/href="https:\/\/apps.apple.com\/app\/id6791255718"/g)||[]).length,4);
+assert.match(html, /class="bar on guide-bar"/);
+assert.match(html, /support\.apple\.com\/ar-kw\/118610/);
+assert.match(css, /max-width:820px/);
+assert.match(css, /prefers-reduced-motion:reduce/);
+assert.ok(!/<meta[^>]+noindex/i.test(html));
+const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+assert.equal(graph["@graph"][0].url,"https://ssunnah.com/prayer-times/widget/");
+console.log("widget-guide: content, metadata, links, responsive design hooks passed");
