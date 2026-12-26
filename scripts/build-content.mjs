@@ -363,7 +363,7 @@ export function build(dataDir) {
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
   patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join("\n"), "</urlset>");
-  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
+  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add prayer-times/widget".split(" ").map((d) => `${d}/index.html`)])
     patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
   patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
