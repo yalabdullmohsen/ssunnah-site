@@ -179,6 +179,8 @@ footer .w{display:flex;flex-direction:column;gap:6px}
 .card h2{font-size:1.25rem;margin-bottom:10px;color:var(--green)}
 .card ul{padding-inline-start:1.2em}
 .note{color:var(--soft);margin-top:12px}
+/* مساحة لمس أكبر للرابط الوحيد في فقرته؛ حشو رأسي على عنصر سطري فلا يغيّر ارتفاع السطر ولا التفاف الجملة */
+:where(.card,.read) :where(p,li)>a:only-child,:where(p.note)>a:only-child{padding-block:14px}
 .qr{text-align:center;margin:24px 0}
 .qr img{display:inline-block;background:#fff;padding:10px;border-radius:14px;max-width:180px;height:auto}
 .more{padding-top:36px;padding-bottom:12px}

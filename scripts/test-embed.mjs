@@ -29,6 +29,10 @@ for (const [name, canonical] of [["khatma", "https://ssunnah.com/ramadan/"], ["h
   console.log(`embed/${name}: ${bytes} بايت دون الخط`);
 }
 
+const css = read("assets/embed.css");
+assert.match(css, /input,select,button\{[^}]*min-height:44px/, "مساحة لمس حقول التضمين");
+assert.match(css, /\.by a\{[^}]*padding:13px 0/, "مساحة لمس رابطي التضمين");
+
 const page = read("embed/index.html");
 for (const name of ["khatma", "hijri"]) assert.ok(page.includes(`data-tool="${name}"`) && page.includes(`https://ssunnah.com/embed/${name}/`));
 assert.equal((page.match(/&lt;iframe[^\n]*loading="lazy"/g) || []).length, 2);
