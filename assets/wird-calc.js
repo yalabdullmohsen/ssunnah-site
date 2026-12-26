@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   var ENABLED = true; // مفتاح التعطيل: false يخفي الحاسبة ويُبقي الصفحة.
-  var PAGES = 604, MAX_DAYS = 4000;
+  var PAGES = 604;
 
   // أرقام ٠-٩ و۰-۹ و0-9؛ غير ذلك NaN.
   function number(text) {
@@ -40,7 +40,8 @@
       while (out.length && out[out.length - 1].isRest) out.pop();
     } else {
       var sum = 0;
-      for (i = 0; prev < total && i < MAX_DAYS; i++) {
+      // حد محرك التطبيق: في كل أسبوع يوم قراءة، وفي كل يوم قراءة صفحة على الأقل.
+      for (i = 0; prev < total && i < total * 7 + 7; i++) {
         var d = dayAt(i);
         if (d.rest) { push(d, prev); continue; }
         sum += plan.value;
@@ -133,7 +134,6 @@
     var days = schedule({ startDay: dateEl.value, totalPages: total, kind: kind, value: value, restWeekdays: rest });
     if (!days.length) return fail(null, "كل أيام هذه المدة راحة. زد المدة أو غيّر أيام الراحة.");
     var last = days[days.length - 1];
-    if (last.startIndex + last.pages < total) return fail(valueEl, "الخطة أطول من " + MAX_DAYS + " يوم. زد الصفحات أو قلّل أيام الراحة.");
     var readers = days.filter(function (d) { return !d.isRest; }).length;
     sum.textContent = "";
     sum.appendChild(el("strong", "تقرأ " + distribution(days) + "."));
