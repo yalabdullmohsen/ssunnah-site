@@ -1,6 +1,6 @@
 // عامل خدمة صغير: الصفحات المزارة والأساسية تعمل بلا إنترنت. لا طرف ثالث.
 // ارفع رقم VERSION عند تغيير هذا الملف أو قائمة CORE ليُحذف الكاش السابق.
-const VERSION = 7;
+const VERSION = 8;
 const CACHE = `sunnah-v${VERSION}`;
 const WAIT_MS = 4000;
 const CORE = [
