@@ -1,9 +1,13 @@
 // يتحقق أن مسارات Universal Links حرفية، لها صفحة على الموقع، ويعرفها التطبيق.
 // الاستعمال: node scripts/test-aasa.mjs [مجلد SunnahNative/Sources]  (مع المجلد يُبحث عن المسار في مصدر التطبيق)
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
+// صفحات يحوّلها WebLink في التطبيق إلى مسارها الداخلي (من 1.3.2). النسخ الأقدم قد تفتح لها صفحة أخرى (قرار يوسف 2026-12-26).
+const MAPPED = ["/ramadan", "/game", "/lessons/add"];
+const dirs = (p) => readdirSync(`.${p}`, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(`.${p}/${e.name}/index.html`)).map((e) => `${p}/${e.name}`);
+const DETAILS = [...dirs("/prophets"), ...dirs("/quran/surah-stories")];
 // مسارات موجودة في التطبيق المنشور 1.3.0؛ لا يُضاف مسار قبل التحقق منه في RouteResolver.
 const APP = ["/prayer-times", "/adhkar", "/mushaf", "/hadith", "/lessons", "/quiz", "/prophets", "/quran/surah-stories"];
 
@@ -14,10 +18,12 @@ for (const { components } of aasa.applinks.details) {
     const p = c["/"];
     assert.ok(!/[*?]/.test(p), `نمط غير حرفي: ${p}`);
     const base = p.replace(/\/$/, "");
-    assert.ok(APP.includes(base), `مسار لا يعرفه التطبيق: ${p}`);
+    assert.ok([...APP, ...MAPPED, ...DETAILS].includes(base), `مسار لا يعرفه التطبيق: ${p}`);
     assert.ok(existsSync(`.${base}/index.html`), `لا صفحة للمسار: ${p}`);
   }
 }
+const listed = new Set(aasa.applinks.details.flatMap((d) => d.components.map((c) => c["/"].replace(/\/$/, ""))));
+for (const p of DETAILS) assert.ok(listed.has(p), `صفحة منشورة لا تفتح في التطبيق: ${p}`);
 const src = process.argv[2];
-if (src) for (const p of APP) execFileSync("grep", ["-rqF", `"${p}"`, src]);
+if (src) for (const p of [...APP, ...MAPPED]) execFileSync("grep", ["-rqF", `"${p}"`, src]);
 console.log("aasa: ok");
