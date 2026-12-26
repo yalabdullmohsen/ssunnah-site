@@ -30,6 +30,12 @@ assert.equal(thirty.filter((d) => d.pages === 20).length, 26);
 assert.equal(thirty.filter((d) => d.pages === 21).length, 4);
 assert.equal(W.distribution(thirty), "20 صفحة في 26 يومًا، و21 صفحة في 4 أيام");
 
+// أطول خطة ممكنة (صفحة يوميًا ويوم قراءة واحد في الأسبوع) تتم كاملة كما في محرك التطبيق.
+const longest = W.schedule({ startDay: "2027-01-01", totalPages: 604, kind: "daily", value: 1, restWeekdays: [1, 2, 3, 4, 5, 7] });
+assert.equal(longest.filter((d) => !d.isRest).length, 604);
+assert.equal(longest.at(-1).startIndex + longest.at(-1).pages, 604);
+assert.ok(longest.length > 4000 && longest.length <= 604 * 7 + 7, String(longest.length));
+
 assert.deepEqual(["604", "٦٠٤", "۶۰۴", " ٣٠ "].map(W.number), [604, 604, 604, 30]);
 for (const bad of ["", "-1", "1.5", "1e3", "ثلاثون"]) assert.ok(Number.isNaN(W.number(bad)), bad);
 assert.equal(W.totalPages("full", 302), 604);
