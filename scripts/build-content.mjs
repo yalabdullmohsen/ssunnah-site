@@ -311,7 +311,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
   });
 
   add({
-    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [], tool: true,
+    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [], tool: true, tanzil: true,
     title: titled("أسئلة دينية وأجوبتها مع المراجع"),
     desc: `${quiz.length} سؤالًا في ${[...new Set(quiz.map((q) => q.section))].slice(0, 4).join(" و")} وغيرها، مع الجواب ومرجعه.`,
     h1: "اختبر معلوماتك", lead: "فكّر في الجواب ثم اضغط لإظهاره. لكل سؤال مرجعه.",
