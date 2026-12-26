@@ -2,6 +2,7 @@
 // مولّد صفحات المحتوى الثابتة. الاستعمال: node scripts/build-content.mjs <مجلد app/ios/Data>
 // المدخل هو تصدير التطبيق المحجوبة عناصرُه سلفًا. الناتج حتمي: لا تواريخ ولا عشوائية.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
@@ -346,6 +347,13 @@ const patch = (file, block, anchor, name) => {
   writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor, name));
 };
 
+/** تاريخ آخر تغيير فعلي للصفحة من git؛ صفحة عُدّلت الآن أو جديدة = اليوم. */
+const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim();
+const lastmod = (p) => {
+  const f = `${p.slice(1)}index.html`;
+  return (!git("status", "--porcelain", "--", f) && git("log", "-1", "--format=%cs", "--", f)) || new Date().toISOString().slice(0, 10);
+};
+
 export function build(dataDir) {
   const data = load(dataDir);
   const pages = render(data);
@@ -354,7 +362,7 @@ export function build(dataDir) {
     mkdirSync(join(ROOT, path), { recursive: true });
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
-  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
+  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join("\n"), "</urlset>");
   for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
     patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
