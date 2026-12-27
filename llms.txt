@@ -3,7 +3,7 @@
 > تطبيق عربي مجاني بلا إعلانات للقرآن ومواقيت الصلاة والأذكار والحديث، على iPhone وiPad وApple Watch.
 > Free, ad-free Arabic app for the Quran, prayer times, athkar and hadith.
 
-الإصدار المتاح في App Store: 1.3.1 — البحث حسب القسم، بطاقات المشاركة، معرض الودجات، خريطة التاريخ، والدورات الجارية.
+الإصدار المتاح في App Store: 1.3.1، وفيه البحث حسب القسم، بطاقات المشاركة، معرض الودجات، خريطة التاريخ، والدورات الجارية.
 
 - App Store: https://apps.apple.com/app/id6791255718
 - الموقع: https://ssunnah.com/
