@@ -81,6 +81,7 @@ for (const page of ["/", "/ramadan/", "/quiz/", "/wird/", "/offline.html"]) {
     if (tag === "link" && !/rel="(stylesheet|preload)"/.test(html.slice(html.lastIndexOf("<link", html.indexOf(`"${url}"`)), html.indexOf(">", html.indexOf(`"${url}"`))))) continue;
     if (/application\/ld/.test(url)) continue;
     const full = new URL(url, ORIGIN + page).href;
+    if (full === "https://static.cloudflareinsights.com/beacon.min.js") continue; // عدّاد الزيارات خارجي ولا يُخزَّن
     assert.ok(core.includes(full), `${page}: ${url} ليس في CORE`);
   }
 }
