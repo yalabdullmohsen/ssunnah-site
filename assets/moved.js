@@ -1,7 +1,7 @@
 // صفحة 404: يعرض للرابط القديم أقرب قسم حالي، بلا تحويل تلقائي ولا إرسال. الجدول يفحصه scripts/test-moved.mjs.
 var Moved = (function () {
   var SECTIONS = [
-    [["/lessons/", "/annual-courses", "/occasions-lessons"], "/lessons/", "دليل الدروس"],
+    [["/lessons/", "/annual-courses", "/occasions-lessons", "/sheikhs"], "/lessons/", "دليل الدروس"],
     [["/quran/people", "/prophets/tree", "/prophets/isa", "/stories"], "/prophets/", "قصص الأنبياء"],
     [["/quran/", "/quran-hub", "/tafsir", "/mutashabihat"], "/quran/surah-stories/", "قصص السور"],
     [["/daily-wird"], "/wird/", "حاسبة الورد اليومي"],

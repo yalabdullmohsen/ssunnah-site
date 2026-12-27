@@ -1,0 +1,28 @@
+name: إبلاغ محركات البحث
+# بعد كل دمج في main يرسل إلى IndexNow صفحات الخريطة التي تغيّرت، وعند التشغيل اليدوي يرسلها كلها.
+on:
+  push:
+    branches: [main]
+    paths: ['**/index.html', 'index.html', 'sitemap.xml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: indexnow
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            node scripts/indexnow.mjs "$BEFORE"
+          else
+            node scripts/indexnow.mjs --all
+          fi
+        env:
+          BEFORE: ${{ github.event.before }}
