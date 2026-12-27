@@ -3,7 +3,7 @@
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
-import { ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, FADL, FADL_HELD } from "./build-content.mjs";
+import { ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, plain, FADL, FADL_HELD } from "./build-content.mjs";
 
 if (!process.argv[2]) { console.error("الاستعمال: node scripts/check-content.mjs <مجلد Data>"); process.exit(2); }
 const data = load(process.argv[2]);
@@ -12,7 +12,7 @@ const errors = [];
 const file = (p) => join(ROOT, p, p.endsWith("/") ? "index.html" : "");
 const titles = new Map(), descs = new Map(), sizes = [];
 let links = 0;
-const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/prayer-times/widget/", "/ramadan/", "/wird/", "/khatma/group/", "/hifz-review/", "/game/", "/lessons/add/", "/android/", "/press/", "/hijri/", "/embed/", "/partners/", "/students/", "/sources/", "/prayer-method/", "/corrections/", "/free/", "/features/", "/features/zakat/", "/features/mawarith/", "/releases/"];
+const hand = ["/", "/adhkar/", "/download/", "/hadith/", "/lessons/", "/mushaf/", "/prayer-times/", "/prayer-times/widget/", "/ramadan/", "/wird/", "/khatma/group/", "/hifz-review/", "/game/", "/lessons/add/", "/android/", "/press/", "/hijri/", "/embed/", "/partners/", "/students/", "/sources/", "/prayer-method/", "/corrections/", "/free/", "/features/", "/features/zakat/", "/features/mawarith/", "/releases/", "/quran/"];
 for (const path of [...expected.keys(), ...hand]) {
   if (!existsSync(file(path))) { errors.push(`مفقودة ${path}`); continue; }
   const html = readFileSync(file(path), "utf8");
@@ -42,7 +42,7 @@ for (const path of [...expected.keys(), ...hand]) {
 let strings = 0;
 const has = (path, values) => {
   const html = readFileSync(file(path), "utf8");
-  for (const v of values.filter(Boolean)) { strings++; if (!html.includes(esc(v))) errors.push(`نص غير مطابق ${path}: ${v.slice(0, 60)}`); }
+  for (const v of values.filter(Boolean)) { strings++; if (!html.includes(esc(plain(v)))) errors.push(`نص غير مطابق ${path}: ${v.slice(0, 60)}`); }
 };
 for (const s of data.surahs) has(`/quran/surah-stories/${s.number}/`, [s.namingReason, s.virtues, s.source, ...s.mainThemes, ...s.mainStories, ...lessonsOf(s)]);
 for (const p of data.prophets) {
