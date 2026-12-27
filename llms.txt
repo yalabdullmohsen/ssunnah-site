@@ -42,5 +42,7 @@
 - [قصص الأنبياء](https://ssunnah.com/prophets/)
 - [اختبر معلوماتك](https://ssunnah.com/quiz/)
 - [أذكار الصباح والمساء](https://ssunnah.com/adhkar/sabah-masa/)
+- [أذكار النوم](https://ssunnah.com/adhkar/nawm/)
+- [أذكار بعد الصلاة](https://ssunnah.com/adhkar/baad-salah/)
 - [فضل الأذكار](https://ssunnah.com/adhkar/fadl/)
 <!--content:end-->

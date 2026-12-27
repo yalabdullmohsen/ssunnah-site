@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
 import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
-import { buildSabahMasa } from "./build-sabah-masa.mjs";
+import { buildAdhkar } from "./build-adhkar.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -151,7 +151,7 @@ const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/",
 // صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
 export const FADL = "/adhkar/fadl/";
 export const FADL_HELD = new Set(["bukhari.json:6407"]);
-const HUB_SECTIONS = [...SECTIONS, ["/adhkar/sabah-masa/", "أذكار الصباح والمساء"], [FADL, "فضل الأذكار"]];
+const HUB_SECTIONS = [...SECTIONS, ["/adhkar/sabah-masa/", "أذكار الصباح والمساء"], ["/adhkar/nawm/", "أذكار النوم"], ["/adhkar/baad-salah/", "أذكار بعد الصلاة"], [FADL, "فضل الأذكار"]];
 const sectionNav = (current, items = SECTIONS) =>
   `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${items.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
@@ -406,7 +406,7 @@ export function build(dataDir) {
   const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
   buildMushaf();
-  buildSabahMasa();
+  buildAdhkar();
   buildDiscovery(ROOT);
   return { data, pages, moved };
 }
