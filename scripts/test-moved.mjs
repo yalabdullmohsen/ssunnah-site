@@ -20,6 +20,7 @@ for (const [prefixes, href] of SECTIONS) {
 }
 assert.equal(find("/lessons/kw-old-0").href, "/lessons/");
 assert.equal(find("/quran/people/abu-lahab/").href, "/prophets/");
+assert.equal(find("/sheikhs").href, "/lessons/");
 assert.equal(find("/quran-hub").href, "/quran/surah-stories/");
 for (const p of ["/", "/tarikh-islami/x", "/zakat", "/admin", "/auth/callback", "/contacts"]) assert.equal(find(p), null, p);
 console.log("ok: الروابط القديمة");

@@ -1,6 +1,6 @@
 # ssunnah-site
 
-صفحة تطبيق سُنّة على ssunnah.com. صفحة ثابتة بلا تتبّع ولا طلبات خارجية، تُنشر من الفرع `main` عبر GitHub Pages.
+صفحة تطبيق سُنّة على ssunnah.com. صفحات ثابتة تُنشر من الفرع `main` عبر GitHub Pages. الطلب الخارجي الوحيد عدّاد زيارات Cloudflare Web Analytics.
 
 سياسة الخصوصية وصفحة الدعم في مستودع `sunnah-legal`، والمساران `/privacy` و`/support` يحوّلان إليهما. خط Cairo برخصة OFL المرفقة.
 
@@ -11,3 +11,11 @@
 ## فهرس الصفحات للبحث الآلي
 
 يولّد `node scripts/build-discovery.mjs` ملف `llms-full.txt` من خريطة الموقع وعناوين الصفحات وأوصافها المنشورة. يستدعيه مولّد المحتوى أيضًا؛ بعد تعديل صفحة يدوية أو خريطة الموقع شغّله ثم تحقق باستخدام `node scripts/build-discovery.mjs --check` و`node scripts/test-discovery.mjs`. الملف فهرس اختياري للبحث، لا يضمن الفهرسة أو توصيات الذكاء الاصطناعي.
+
+## عدّاد الزيارات
+
+سطر Cloudflare Web Analytics في كل صفحة عامة، يضيفه `node scripts/analytics.mjs` (ومولّد المحتوى يضعه في صفحاته)، وفحصه `node scripts/analytics.mjs --check`. مستثنى من أدوات التضمين وصفحة الانقطاع وصفحات التحويل، ومن `/khatma/group/` و`/hifz-review/` لأن روابطهما تحمل بيانات بعد # وتَعِدان ألا تصل إلى أحد.
+
+## إبلاغ محركات البحث
+
+بعد كل دمج في `main` يرسل `.github/workflows/indexnow.yml` الصفحات المتغيّرة إلى IndexNow (Bing وYandex وNaver وSeznam وYep) بعد أن تصير الخريطة الجديدة حية. لإرسالها كلها شغّل سير العمل يدويًا. الإبلاغ لا يضمن الفهرسة، وجوجل لا يستعمل IndexNow.

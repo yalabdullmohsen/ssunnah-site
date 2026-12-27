@@ -2,6 +2,7 @@
 // مولّد صفحات المحتوى الثابتة. الاستعمال: node scripts/build-content.mjs <مجلد app/ios/Data>
 // المدخل هو تصدير التطبيق المحجوبة عناصرُه سلفًا. الناتج حتمي: لا تواريخ ولا عشوائية.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { BEACON } from "./analytics.mjs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -221,6 +222,7 @@ ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path =
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
 <div class="bar" id="bar"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
+${BEACON}
 </body>
 </html>
 `;
@@ -371,11 +373,11 @@ const patch = (file, block, anchor, name) => {
   writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor, name));
 };
 
-/** تاريخ آخر تغيير فعلي للصفحة من git؛ صفحة عُدّلت الآن أو جديدة = اليوم. */
+/** تاريخ آخر تغيير فعلي للصفحة من git، دون التزامات [بلا تغيير محتوى]؛ صفحة عُدّلت الآن أو جديدة = اليوم. */
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim();
 const lastmod = (p) => {
   const f = `${p.slice(1)}index.html`;
-  return (!git("status", "--porcelain", "--", f) && git("log", "-1", "--format=%cs", "--", f)) || new Date().toISOString().slice(0, 10);
+  return (!git("status", "--porcelain", "--", f) && git("log", "-1", "--format=%cs", "--invert-grep", "--grep=\\[بلا تغيير محتوى\\]", "--", f)) || new Date().toISOString().slice(0, 10);
 };
 
 export function build(dataDir) {
