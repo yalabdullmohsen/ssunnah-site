@@ -200,7 +200,7 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="sub">
@@ -220,6 +220,7 @@ ${body}
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
+<div class="bar" id="bar"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
 </body>
 </html>
 `;
@@ -349,7 +350,7 @@ export function redirects({ people, prophets }) {
 <title>انتقلت الصفحة | سُنّة</title>
 <link rel="canonical" href="${BASE}/prophets/${to}/">
 <meta http-equiv="refresh" content="0; url=/prophets/${to}/">
-<link rel="stylesheet" href="/assets/site.css?v=16">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body class="sub">
 <main class="w read"><p>انتقلت الصفحة إلى <a href="/prophets/${to}/">قصة ${esc(published.get(to))}</a>.</p></main>

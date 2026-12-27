@@ -29,3 +29,14 @@ const APP_LINKS = false; // حتى يُجرَّب على آيفون بالتطب
   row.append(open, " ", copy, note);
   box.append(row);
 })();
+
+// شريط التحميل أسفل الشاشة في الصفحات الفرعية: يظهر بعد تجاوز الترويسة ويختفي عند الخاتمة.
+(() => {
+  if (typeof document === "undefined" || !document.body.classList.contains("sub") || !("IntersectionObserver" in window)) return;
+  const bar = document.getElementById("bar"), head = document.querySelector(".phead"), end = document.querySelector(".last,.cta");
+  if (!bar || !head) return;
+  let top = true, tail = false;
+  const sync = () => bar.classList.toggle("on", !top && !tail);
+  new IntersectionObserver((e) => { top = e.at(-1).isIntersecting; sync(); }).observe(head);
+  if (end) new IntersectionObserver((e) => { tail = e.at(-1).isIntersecting; sync(); }).observe(end);
+})();
