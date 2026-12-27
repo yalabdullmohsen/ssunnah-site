@@ -145,6 +145,7 @@ let T;
 
 const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
 
+const KIND = { "مكة المكرمة": "مكية", "المدينة المنورة": "مدنية" };
 const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
 // صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
 export const FADL = "/adhkar/fadl/";
@@ -261,7 +262,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
       path: sPath(s), section: sCrumb[0], deep: `quran/surah-stories/${s.number}`, crumbs: [sCrumb],
       title: titled(`سورة ${s.name}: الجزء والصفحة وسبب التسمية`),
       desc: fit(155, `${facts} سبب تسميتها، ومن موضوعاتها: ${s.mainThemes.join("، ")}.`, `${facts} سبب تسميتها وموضوعاتها ومصدرها.`),
-      h1: `سورة ${s.name}`, lead: `${s.revelationPlace} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
+      h1: `سورة ${s.name}`, lead: `سورة ${KIND[s.revelationPlace]} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
       body:
         block("سبب التسمية", `<p>${esc(s.namingReason)}</p>`) +
         block("موضوعاتها", s.mainThemes.length ? list(s.mainThemes) : "") +
@@ -281,7 +282,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     title: titled("قصص سور القرآن: سبب التسمية والموضوعات"),
     desc: `سور القرآن الكريم (${surahs.length} سورة): سبب تسمية كل سورة وموضوعاتها وقصصها، مع ذكر المصدر.`,
     h1: "قصص السور", lead: "سبب التسمية والموضوعات والقصص لكل سورة، مع ذكر المصدر.",
-    body: `<p>تبحث عن صفحة سورة أو جزئها؟ افتح <a href="/quran/">فهرس القرآن الكريم</a>.</p>\n` + links(surahs.map((s) => [sPath(s), `${s.number}. ${s.name}`, s.revelationPlace]), "links grid"),
+    body: `<p>تبحث عن صفحة سورة أو جزئها؟ افتح <a href="/quran/">فهرس القرآن الكريم</a>.</p>\n` + links(surahs.map((s) => [sPath(s), `${s.number}. ${s.name}`, KIND[s.revelationPlace]]), "links grid"),
   });
 
   const rCrumb = ["/prophets/", "قصص الأنبياء"];

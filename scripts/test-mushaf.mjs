@@ -6,6 +6,10 @@ const root = new URL("..", import.meta.url), read = (f) => readFileSync(new URL(
 assert.equal(SURAHS.length, 114);
 assert.equal(SURAHS.reduce((n, s) => n + s[1], 0), 6236);
 assert.equal(JUZ.length, 30);
+// الأرقام نفسها في جدول المراجعة المنقول من التطبيق
+await import("../assets/khatma.js"); await import("../assets/khatma-group.js"); await import("../assets/hifz-review.js");
+SURAHS.forEach((s, i) => assert.deepEqual(globalThis.HifzReview.SURAHS[i].slice(1, 3), [s[4], s[5]], s[0]));
+JUZ.forEach((j, i) => assert.equal(globalThis.KhatmaGroup.juz(i + 1).first, j[2], `الجزء ${i + 1}`));
 const juzAt = (page) => JUZ.filter(([, , p]) => p <= page).length;
 SURAHS.forEach(([name, , a, b, from, to], i) => {
   const next = SURAHS[i + 1];

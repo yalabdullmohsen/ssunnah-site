@@ -89,4 +89,11 @@ if (dir) {
 }
 // آخر آيتين من عبس في صفحة 586.
 assert.match(H.surahsOn([[586, 586]]), /عبس/);
+// الأمثلة المكتوبة في الصفحة
+const X = await import("./hifz-examples.mjs");
+const html = readFileSync(new URL("../hifz-review/index.html", import.meta.url), "utf8");
+assert.ok(html.includes(X.block), "شغّل scripts/build-tables.mjs");
+assert.equal(X.cycle(30, 30).length, 30);
+assert.deepEqual(X.cycle(5, 10).flatMap((d) => pages(d.ranges)), pages([[502, 604]]));
+assert.match(html, /@media print\{[^}]*\}[^{]*\.examples/, "الأمثلة لا تُطبع مع جدول القارئ");
 console.log(dir ? "hifz-review: ok (مع مطابقة البيانات)" : "hifz-review: ok (دون مطابقة البيانات)");
