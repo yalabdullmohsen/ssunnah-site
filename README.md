@@ -19,3 +19,7 @@
 ## إبلاغ محركات البحث
 
 بعد كل دمج في `main` يرسل `.github/workflows/indexnow.yml` الصفحات المتغيّرة إلى IndexNow (Bing وYandex وNaver وSeznam وYep) بعد أن تصير الخريطة الجديدة حية. لإرسالها كلها شغّل سير العمل يدويًا. الإبلاغ لا يضمن الفهرسة، وجوجل لا يستعمل IndexNow.
+
+## جداول الختمة والورد
+
+`node scripts/build-tables.mjs` يكتب جداول `/ramadan/` و`/wird/` من منطق `assets/khatma.js` نفسه، و`--check` يفحصها. والورقة `assets/khatma-ramadan-29.pdf` من `node scripts/build-tables.mjs --print` ثم تحويلها إلى PDF بمقاس A4.
