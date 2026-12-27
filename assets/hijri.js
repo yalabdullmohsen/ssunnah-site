@@ -64,12 +64,37 @@
     if (n < 3) return ["اليوم", "غدًا", "بعد يومين"][n];
     return "بعد " + n + (n % 100 >= 3 && n % 100 <= 10 ? " أيام" : " يومًا");
   }
+  // عدد الأيام بتمييزه: يوم واحد، يومان، 3 أيام، 11 يومًا، 100 يوم.
+  function dayCount(n) {
+    var r = n % 100;
+    if (n === 1) return "يوم واحد";
+    if (n === 2) return "يومان";
+    return n + (r >= 3 && r <= 10 ? " أيام" : r >= 11 ? " يومًا" : " يوم");
+  }
+  // رمضان الجاري أو القادم من يوم معلوم؛ day رقم اليوم فيه، أو صفر إن لم يبدأ.
+  function nextRamadan(now) {
+    var h = toHijri(now), y = h.m > 9 ? h.y + 1 : h.y, at = toGregorian(y, 9, 1);
+    return { y: y, at: at, day: h.m === 9 ? h.d : 0, left: Math.round((at - now) / DAY) };
+  }
+  function ramadanText(r) {
+    return r.day ? "اليوم " + r.day + " رمضان " + r.y + " هـ" : (r.left === 2 ? "بقي يومان" : "بقي " + dayCount(r.left)) + " على رمضان " + r.y + " هـ";
+  }
   function weekday(d) { return WEEK[d.getUTCDay()]; }
 
-  root.Hijri = { MIN: MIN, MAX: MAX, MONTHS: MONTHS, WEEK: WEEK, utc: utc, add: add, supported: supported, toHijri: toHijri, toGregorian: toGregorian, monthDays: monthDays, parseISO: parseISO, today: today, hijriText: hijriText, gregText: gregText, weekday: weekday, remaining: remaining };
+  root.Hijri = { MIN: MIN, MAX: MAX, MONTHS: MONTHS, WEEK: WEEK, utc: utc, add: add, supported: supported, toHijri: toHijri, toGregorian: toGregorian, monthDays: monthDays, parseISO: parseISO, today: today, hijriText: hijriText, gregText: gregText, weekday: weekday, remaining: remaining, dayCount: dayCount, nextRamadan: nextRamadan, ramadanText: ramadanText };
 
   if (typeof document === "undefined") return;
   var $ = function (id) { return document.getElementById(id); };
+  // عدّاد رمضان في صفحة الختمة وصفحة التاريخ. بلا تقويم أم القرى يبقى التاريخ المكتوب وحده.
+  function showRamadan() {
+    var r = nextRamadan(today());
+    $("ramadan-left").textContent = ramadanText(r);
+    $("ramadan-date").textContent = "أول رمضان " + r.y + " هـ: " + weekday(r.at) + " " + gregText(r.at);
+  }
+  if ($("ramadan-left") && supported()) {
+    showRamadan();
+    setInterval(showRamadan, 60000);
+  }
   if (!$("hijri-today")) return;
   if (!supported()) {
     $("hijri-unsupported").hidden = false;

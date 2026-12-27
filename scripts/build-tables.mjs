@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FAQ as HIFZ_FAQ, block as hifzBlock } from "./hifz-examples.mjs";
-import { FAQ as HIJRI_FAQ, block as hijriBlock, ics } from "./hijri-dates.mjs";
+import { FAQ as HIJRI_FAQ, block as hijriBlock, ics, countdown } from "./hijri-dates.mjs";
 await import("../assets/khatma.js");
 const K = globalThis.Khatma, PRAYERS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
 const root = new URL("..", import.meta.url);
@@ -55,7 +55,9 @@ const ANCHOR = '<div class="w cards how">', ANCHORS = { "hijri/index.html": '<p>
 const faqLd = (faq) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) })}</script>`;
 // أنماط الجدول هنا لا في site.css لأن أربع صفحات فقط تستعملها.
 const style = "<style>.tw{overflow-x:auto;margin-bottom:16px}.plan{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}.plan th,.plan td{border:1px solid var(--line);padding:8px 4px;overflow-wrap:normal}.plan thead th{background:var(--surface);color:var(--green)}@media(max-width:480px){.plan th,.plan td{font-size:.92rem}}</style>";
-const HEADS = { "ramadan/index.html": style, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}` };
+const NOW = "<style>.now{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;line-height:1.5}.now:empty{display:none}@media print{.left{display:none}}</style>";
+const LEFT = `<section class="w read left" aria-labelledby="t-left">${countdown}</section>`;
+const HEADS = { "ramadan/index.html": `${style}\n${NOW}`, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}` };
 
 const between = (html, name, block, anchor) => {
   const wrapped = `<!--${name}:start-->\n${block}\n<!--${name}:end-->\n`, re = new RegExp(`<!--${name}:start-->[\\s\\S]*?<!--${name}:end-->\n`);
@@ -65,6 +67,7 @@ const between = (html, name, block, anchor) => {
 };
 export const render = (file, html) => {
   html = between(html, "tables", BLOCKS[file], ANCHORS[file] ?? ANCHOR);
+  if (file === "ramadan/index.html") html = between(html, "left", LEFT, '<div class="w">\n<noscript>');
   return between(html, "tables-head", HEADS[file], "</head>");
 };
 

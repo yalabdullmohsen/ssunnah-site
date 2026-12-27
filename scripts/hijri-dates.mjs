@@ -14,6 +14,12 @@ const months = (y) => `<div class="tw"><table class="plan"><caption>أشهر س�
 <thead><tr><th scope="col">الشهر</th><th scope="col">أول يوم فيه</th><th scope="col">أيامه</th></tr></thead>
 <tbody>${H.MONTHS.map((n, i) => `<tr><th scope="row">${n}</th><td>${day(H.toGregorian(y, i + 1, 1))}</td><td>${H.monthDays(y, i + 1).length}</td></tr>`).join("\n")}</tbody></table></div>`;
 const on = (y, m, d) => day(H.toGregorian(y, m, d));
+const first = H.toGregorian(YEARS[0], 9, 1);
+/** كم بقي على رمضان: يكتب المتصفح العدد، والتاريخ مكتوب هنا لمن لا يعمل عنده JavaScript. */
+export const countdown = `<h2 id="t-left">كم باقي على رمضان؟</h2>
+<p class="now" id="ramadan-left"></p>
+<p id="ramadan-date">أول رمضان ${YEARS[0]} هـ: ${H.weekday(first)} ${H.gregText(first)}</p>
+<p class="src">العدد محسوب بتقويم أم القرى من تاريخ جهازك. وبداية رمضان حسب رؤية الهلال وإعلان الجهة المختصة في بلدك، وقد تختلف بيوم.</p>`;
 export const FAQ = [
   ["متى رمضان 2027؟", `أول رمضان 1448 يوم ${on(1448, 9, 1)} بتقويم أم القرى، وعدته فيه ${H.monthDays(1448, 9).length} يومًا.`],
   ["متى عيد الفطر 2027؟", `أول شوال 1448 يوم ${on(1448, 10, 1)} بتقويم أم القرى.`],
@@ -21,7 +27,8 @@ export const FAQ = [
   ["متى تبدأ السنة الهجرية 1449؟", `أول محرم 1449 يوم ${on(1449, 1, 1)} بتقويم أم القرى.`],
   ["هل هذه التواريخ نهائية؟", NOTE],
 ];
-export const block = `<section aria-labelledby="t-dates"><h2 id="t-dates">مواعيد رمضان والعيدين 2027 و2028</h2>
+export const block = `<section aria-labelledby="t-left">${countdown}</section>
+<section aria-labelledby="t-dates"><h2 id="t-dates">مواعيد رمضان والعيدين 2027 و2028</h2>
 <div class="tw"><table class="plan" id="dates"><caption>بتقويم أم القرى</caption>
 <thead><tr><th scope="col">الموعد</th><th scope="col">الهجري</th><th scope="col">الميلادي</th></tr></thead>
 <tbody>${dates().map((x) => `<tr data-d="${iso(x.at)}"><th scope="row">${x.name}</th><td>${x.d} ${H.MONTHS[x.m - 1]} ${x.y}</td><td>${day(x.at)}</td></tr>`).join("\n")}</tbody></table></div>

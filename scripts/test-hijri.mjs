@@ -54,4 +54,24 @@ assert.ok(lines.every((l) => Buffer.byteLength(l) <= 75) && new Set(uids).size =
 assert.equal(uids.length, YEARS.length * 15);
 assert.deepEqual([-1, 0, 1, 2, 3, 11, 43, 103].map(H.remaining), ["مضى", "اليوم", "غدًا", "بعد يومين", "بعد 3 أيام", "بعد 11 يومًا", "بعد 43 يومًا", "بعد 103 أيام"]);
 
+// عدّاد رمضان: الصيغ العددية، واليوم السابق للشهر، وأيامه كلها، واليوم التالي له
+assert.deepEqual([1, 2, 3, 10, 11, 42, 99, 100, 101, 103, 111, 354].map(H.dayCount), ["يوم واحد", "يومان", "3 أيام", "10 أيام", "11 يومًا", "42 يومًا", "99 يومًا", "100 يوم", "101 يوم", "103 أيام", "111 يومًا", "354 يومًا"]);
+const left = (d) => H.ramadanText(H.nextRamadan(at(d)));
+assert.equal(left("2026-12-28"), "بقي 42 يومًا على رمضان 1448 هـ");
+assert.equal(left("2027-02-06"), "بقي يومان على رمضان 1448 هـ");
+assert.equal(left("2027-02-07"), "بقي يوم واحد على رمضان 1448 هـ");
+assert.equal(left("2027-02-08"), "اليوم 1 رمضان 1448 هـ");
+assert.equal(left("2027-03-08"), "اليوم 29 رمضان 1448 هـ");
+assert.match(left("2027-03-09"), /^بقي 3\d\d يومًا على رمضان 1449 هـ$/);
+for (let d = at("2026-12-01"), was = null; d < at("2030-01-01"); d = H.add(d, 1)) {
+  const r = H.nextRamadan(d);
+  assert.ok(r.day ? r.left <= 0 : r.left > 0 && r.left < 356);
+  if (was && !was.day && !r.day) assert.equal(r.left, was.left - 1);
+  was = r;
+}
+for (const f of ["ramadan/index.html", "hijri/index.html"]) {
+  const html = read(f);
+  assert.ok(html.includes('id="ramadan-left"') && html.includes("أول رمضان 1448 هـ: الإثنين 8 فبراير 2027") && html.includes("رؤية الهلال") && html.includes('src="/assets/hijri.js"'), f);
+}
+
 console.log(`hijri: نجح (${days} يومًا ذهابًا وإيابًا)`);
