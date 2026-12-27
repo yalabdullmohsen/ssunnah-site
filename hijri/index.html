@@ -28,7 +28,7 @@
 .tool input,.tool select,.tool button,.read textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
 .tool button{cursor:pointer}.tool button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
-.now{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;line-height:1.5}.res{font-size:1.2rem;font-weight:700;min-height:2em}
+.now{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;line-height:1.5}.now:empty{display:none}.res{font-size:1.2rem;font-weight:700;min-height:2em}
 .cal{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center}
 .cal th{font-size:clamp(.68rem,2.6vw,.95rem);padding:6px 0;color:var(--soft)}
 .cal td{border:1px solid var(--line);padding:4px 0;vertical-align:top;background:var(--surface)}
@@ -71,6 +71,10 @@
 <p class="src">الرقم الكبير هو اليوم الهجري، وتحته اليوم والشهر الميلاديان.</p></section>
 </div>
 <!--tables:start-->
+<section aria-labelledby="t-left"><h2 id="t-left">كم باقي على رمضان؟</h2>
+<p class="now" id="ramadan-left"></p>
+<p id="ramadan-date">أول رمضان 1448 هـ: الإثنين 8 فبراير 2027 م</p>
+<p class="src">العدد محسوب بتقويم أم القرى من تاريخ جهازك. وبداية رمضان حسب رؤية الهلال وإعلان الجهة المختصة في بلدك، وقد تختلف بيوم.</p></section>
 <section aria-labelledby="t-dates"><h2 id="t-dates">مواعيد رمضان والعيدين 2027 و2028</h2>
 <div class="tw"><table class="plan" id="dates"><caption>بتقويم أم القرى</caption>
 <thead><tr><th scope="col">الموعد</th><th scope="col">الهجري</th><th scope="col">الميلادي</th></tr></thead>
