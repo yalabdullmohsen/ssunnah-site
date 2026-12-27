@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const root = new URL("..", import.meta.url), NONE = "لم يُذكر عدد في الحديث";
 const AYAT = JSON.parse(readFileSync(new URL("ayat.json", import.meta.url), "utf8"));
 const end = (n) => `۝${String(n).replace(/\d/g, (c) => "٠١٢٣٤٥٦٧٨٩"[c])}`;
-/** آيات متصلة من سورة، وكل آية يتبعها رقمها. */
-export const verses = (surah, from, to = from) => Array.from({ length: to - from + 1 }, (_, i) => `${AYAT[`${surah}:${from + i}`]} ${end(from + i)}`).join(" ");
+/** آيات متصلة من سورة، وكل آية يتبعها رقمها بمسافة لا تنكسر. */
+export const verses = (surah, from, to = from) => Array.from({ length: to - from + 1 }, (_, i) => `${AYAT[`${surah}:${from + i}`]}\u00a0${end(from + i)}`).join(" ");
 const BASMALA = AYAT["1:1"];
 const SURAHS = [["سورة الإخلاص", 112, 4], ["سورة الفلق", 113, 5], ["سورة الناس", 114, 6]];
 // كل ذكر: id، الاسم، الوقت، العدد، الذكر (أو quran: [عنوان، نص، بسملة] مع note)، سياق الحديث ولفظه، المصدر. وmorning صيغة أخرى للصباح
