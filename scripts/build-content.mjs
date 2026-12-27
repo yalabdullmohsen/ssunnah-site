@@ -8,6 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
+import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -131,6 +132,8 @@ export const surahEvidences = (prophets, n) =>
   }).filter(([, r]) => r);
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** نصوص البيانات تُعرض بلا شرطات: «— رواه مسلم» تصير «، رواه مسلم»، و«١٨–١٩» تصير «١٨ إلى ١٩». */
+export const plain = (s) => String(s).replace(/\s+[—–]\s+/g, "، ").replace(/([0-9٠-٩])–(?=[0-9٠-٩])/g, "$1 إلى ");
 const fit = (max, ...options) => options.find((o) => [...o].length <= max) ?? options.at(-1);
 const titled = (t) => fit(60, `${t} | سُنّة`, t);
 
@@ -152,6 +155,8 @@ const sectionNav = (current, items = SECTIONS) =>
 
 // الأدوات المجانية: مصدر واحد لبطاقات الرئيسية وللتنقل بين الأدوات.
 const TOOLS = [
+  ["/quran/", "فهرس القرآن", "صفحة كل سورة وجزؤها وعدد آياتها."],
+  ["/wird/", "حاسبة ورد القرآن", "حدّد عدد صفحاتك اليومية لإتمام ختمتك."],
   ["/hifz-review/", "جدول المراجعة", "جدول يومي موزع على محفوظك."],
   ["/ramadan/", "ختمة رمضان", "صفحات كل يوم على الصلوات الخمس."],
   ["/khatma/group/", "الختمة الجماعية", "وزّع الأجزاء على مجموعتك برابط."],
@@ -215,7 +220,7 @@ ${T.symbol}
 <p>${esc(lead)}</p>
 </div></div></div>
 <article class="w read${wide ? " wide" : ""}">
-${body}
+${plain(body)}
 <aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
 </article>
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
@@ -251,10 +256,10 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     const cited = surahEvidences(prophets, s.number);
     const asked = surahQuestions(quiz, surahs.map((x) => x.name), s.name);
     const prev = surahs[i - 1], next = surahs[i + 1];
-    const facts = `سورة ${s.name}: ${s.revelationPlace}، وعدد آياتها ${s.ayahCount}.`;
+    const facts = `سورة ${s.name} ${where(s.number)}، وعدد آياتها ${s.ayahCount}.`;
     add({
       path: sPath(s), section: sCrumb[0], deep: `quran/surah-stories/${s.number}`, crumbs: [sCrumb],
-      title: titled(`سورة ${s.name}: سبب التسمية وموضوعاتها`),
+      title: titled(`سورة ${s.name}: الجزء والصفحة وسبب التسمية`),
       desc: fit(155, `${facts} سبب تسميتها، ومن موضوعاتها: ${s.mainThemes.join("، ")}.`, `${facts} سبب تسميتها وموضوعاتها ومصدرها.`),
       h1: `سورة ${s.name}`, lead: `${s.revelationPlace} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
       body:
@@ -264,6 +269,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
         block("دروس منها", lessons.length ? list(lessons) : "") +
         block("فضلها", s.virtues ? `<p>${esc(s.virtues)}</p>` : "") +
         `<p class="src">المصدر: ${esc(s.source)}</p>\n` +
+        whereSection(s.number) + "\n" +
         block("أنبياء ذُكروا فيها", here.length ? links(here.map((k) => [`/prophets/${k}/`, prophetBy.get(k).title])) : "") +
         block("آيات منها في قصص الأنبياء", cited.length ? links(cited.map(([p, r]) => [`/prophets/${p.meta.slug}/`, `قصة ${p.title}`, `الآيات: ${r}`])) : "") +
         block("أسئلة من آياتها", asked.length ? links(asked.map((q) => [`/quiz/#${q.id}`, q.question])) : "") +
@@ -275,7 +281,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     title: titled("قصص سور القرآن: سبب التسمية والموضوعات"),
     desc: `سور القرآن الكريم (${surahs.length} سورة): سبب تسمية كل سورة وموضوعاتها وقصصها، مع ذكر المصدر.`,
     h1: "قصص السور", lead: "سبب التسمية والموضوعات والقصص لكل سورة، مع ذكر المصدر.",
-    body: links(surahs.map((s) => [sPath(s), `${s.number}. ${s.name}`, s.revelationPlace]), "links grid"),
+    body: `<p>تبحث عن صفحة سورة أو جزئها؟ افتح <a href="/quran/">فهرس القرآن الكريم</a>.</p>\n` + links(surahs.map((s) => [sPath(s), `${s.number}. ${s.name}`, s.revelationPlace]), "links grid"),
   });
 
   const rCrumb = ["/prophets/", "قصص الأنبياء"];
@@ -393,10 +399,11 @@ export function build(dataDir) {
     patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
   patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
-  for (const [path] of TOOLS.filter(([p]) => p !== "/quiz/")) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
+  for (const [path] of TOOLS.filter(([p]) => !["/quiz/", "/quran/", "/wird/"].includes(p))) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
   const llms = join(ROOT, "llms.txt");
   const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  buildMushaf();
   buildDiscovery(ROOT);
   return { data, pages, moved };
 }

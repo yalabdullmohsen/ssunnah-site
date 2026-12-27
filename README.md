@@ -23,3 +23,7 @@
 ## جداول الختمة والورد
 
 `node scripts/build-tables.mjs` يكتب جداول `/ramadan/` و`/wird/` من منطق `assets/khatma.js` نفسه، و`--check` يفحصها. والورقة `assets/khatma-ramadan-29.pdf` من `node scripts/build-tables.mjs --print` ثم تحويلها إلى PDF بمقاس A4.
+
+## فهرس القرآن
+
+`scripts/mushaf-data.json` فيه صفحات السور والأجزاء بمصحف المدينة، و`node scripts/build-mushaf.mjs` يولّد `/quran/` منه (و`--check` يفحصها)، وصفحات السور تأخذ منه قسم «في أي جزء وصفحة» عبر مولّد المحتوى. والورقة `assets/quran-index.pdf` من `--print` ثم تحويلها إلى PDF بمقاس A4.
