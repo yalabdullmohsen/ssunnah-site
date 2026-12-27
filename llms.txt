@@ -41,5 +41,6 @@
 - [قصص السور](https://ssunnah.com/quran/surah-stories/)
 - [قصص الأنبياء](https://ssunnah.com/prophets/)
 - [اختبر معلوماتك](https://ssunnah.com/quiz/)
+- [أذكار الصباح والمساء](https://ssunnah.com/adhkar/sabah-masa/)
 - [فضل الأذكار](https://ssunnah.com/adhkar/fadl/)
 <!--content:end-->
