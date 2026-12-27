@@ -225,3 +225,54 @@ footer a{display:inline-block;min-width:44px;min-height:44px;padding-block:8px;t
 @media(min-width:760px){.trio .side{display:block}.trio .main{width:clamp(230px,26vw,320px)}}
 /* ريثما تصل الصورة: تدرج هادئ بدل شاشة بيضاء */
 .dev>.scr{background:linear-gradient(160deg,var(--d3),var(--d1))}
+
+/* هوية الرئيسية في كل الصفحات الفرعية: الترويسة والبطاقات والقراءة والخاتمة */
+.sub .phead{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 70% 10%,#2A7358 0,#1F5C46 38%,#103A2B 100%);padding:calc(112px + env(safe-area-inset-top)) 0 clamp(44px,7vw,84px)}
+.sub .phead::before,.sub .last::before{content:"";position:absolute;inset:50% auto auto 50%;width:max(110vw,760px);max-width:1100px;aspect-ratio:1;translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='60 60 904 904' fill='none' stroke='%23D9C089'%3E%3Cpath stroke-width='2' d='M512 266L578.5 351L685.9 338.1L672.9 445.2L758 512L673 578.5L685.9 685.9L578.8 672.9L512 758L445.5 673L338.1 685.9L351.1 578.8L266 512L351 445.5L338.1 338.1L445.2 351.1ZM512 389L531.5 465L599 425L559 492.6L635 512L559 531.5L599 599L531.4 559L512 635L492.5 559L425 599L465 531.4L389 512L465 492.5L425 425L492.6 465Z'/%3E%3Ccircle cx='512' cy='512' r='330' stroke-width='1.5'/%3E%3Ccircle cx='512' cy='512' r='440'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.2;pointer-events:none;animation:turn 240s linear infinite}
+.sub .phead .w,.sub .last .w{position:relative}
+.sub .phead h1{font-size:clamp(2.1rem,8.6vw,3.6rem);line-height:1.2;margin:10px 0 16px}
+.sub .phead p{font-size:clamp(1.08rem,2vw,1.35rem)}
+.sub .phead .btn{min-height:58px;padding:0 34px}
+.sub .read-head p{margin-bottom:0}
+@media(max-width:760px){.sub .phead .dev{width:clamp(210px,62vw,270px);margin-top:12px}}
+.sub .cards{gap:16px;padding-top:clamp(20px,4vw,40px);padding-bottom:0}
+.sub .phead+.cards{padding-top:clamp(40px,7vw,80px)}
+.sub .card{border-radius:26px;padding:clamp(26px,4vw,38px)}
+.sub .card h2{font-size:clamp(1.45rem,3vw,1.9rem);color:var(--ink);margin-bottom:12px}
+.sub .card ul{list-style:none;padding:0}
+.sub .card li{padding:11px 0;border-top:1px solid var(--line);color:var(--soft)}
+.sub .card li:first-child{border-top:0}
+.sub .phead+.cards .card:first-child{background:var(--hero);border-color:transparent}
+.sub .phead+.cards .card:first-child :is(h2,a){color:#F7F4EC}
+.sub .phead+.cards .card:first-child :is(li,p){color:#DCE6DE;border-color:rgba(247,244,236,.18)}
+.sub .more{padding-top:clamp(44px,7vw,84px)}
+.sub .more h2{font-size:clamp(1.35rem,3vw,1.8rem);margin-bottom:16px}
+.sub .read{padding-top:clamp(36px,6vw,72px)}
+.sub .read>section{padding-top:clamp(28px,4vw,44px);margin-bottom:clamp(28px,4vw,44px);border-top:1px solid var(--line)}
+.sub .read>section:first-child{border-top:0;padding-top:0}
+.sub .read>section>h2{font-size:clamp(1.55rem,4.4vw,2.2rem);color:var(--ink);margin-bottom:16px;text-wrap:balance}
+.sub .read h3{font-size:1.25rem;color:var(--green)}
+.sub .read .links.grid{gap:14px}
+.sub .read .links.grid a{min-height:76px;padding:14px 22px;border-radius:20px;font-weight:700;font-size:1.08rem}
+.sub .read .links.grid small{font-weight:400}
+.sub .cta{position:relative;background:linear-gradient(160deg,#1F5C46,#103A2B);color:#F7F4EC;border-color:transparent;border-radius:26px;padding:clamp(26px,5vw,44px)}
+.sub .cta p{font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:700}
+.sub .cta .btn{background:#F7F4EC;color:#123B2C}
+.sub .last{margin-top:clamp(56px,9vw,110px)}
+.sub .last .qr{margin:0;width:150px;max-width:150px}
+@media(max-width:820px){.last .qr{display:none}}
+/* أقسام طالب العلم وما يشبهها: عنوان كبير وسطر إرشاد وصورة حقيقية، كمشاهد الرئيسية */
+.sub .sec{padding:clamp(56px,9vw,120px) 0}
+.sub .sec+.sec{padding-top:0}
+.sub .bento .cell a{font-weight:700}
+.sub .cell.deepc a{color:#F7F4EC}
+.sub .cell .tag{order:0;align-self:flex-start;font-size:.8rem;font-weight:700;color:var(--gold);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 12px;margin-bottom:12px}
+.sub .cell>.go{order:1;margin-top:14px;min-height:44px;display:inline-flex;align-items:center}
+@media print{.sub .phead::before,.last,.bar{display:none!important}}
+/* المقطع لا يظهر إلا حين يعمل فعلًا؛ تحته صورة ثابتة، فلا إطار أبيض قبل وصوله أو في وضع توفير الطاقة */
+.dev .scr .still+video.clip{position:absolute;inset:0;opacity:0;background:transparent;transition:opacity .3s}
+.dev .scr .still+video.clip.go{opacity:1}
+.sub .cell.tall img{margin-top:26px}
+.sub .read section>.btn,.sub .read ul+.btn{margin-top:14px}
+.sub .read>.qa{padding-bottom:0;border-bottom:0}
+.sub .phead+form,.sub .phead+section:not(.sec),.sub .phead+div.w:not(.cards),.sub .phead+.w>form:first-child{padding-top:clamp(32px,5vw,56px)}
