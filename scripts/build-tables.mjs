@@ -1,8 +1,9 @@
-// جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري، محسوبة من منطق الأدوات نفسه (assets/khatma.js وassets/hijri.js) حتى لا يختلف الجدول عنها.
+// جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري وجدول المراجعة، محسوبة من منطق الأدوات نفسه (assets/khatma.js وhijri.js وhifz-review.js) حتى لا يختلف الجدول عنها.
 // ويكتب ملف المواعيد assets/hijri.ics.
 // الاستعمال: node scripts/build-tables.mjs، و--check للفحص، و--print يطبع صفحة ورقة A4 (تُحوَّل إلى assets/khatma-ramadan-29.pdf).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { FAQ as HIFZ_FAQ, block as hifzBlock } from "./hifz-examples.mjs";
 import { FAQ as HIJRI_FAQ, block as hijriBlock, ics } from "./hijri-dates.mjs";
 await import("../assets/khatma.js");
 const K = globalThis.Khatma, PRAYERS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
@@ -48,12 +49,13 @@ ${spans}
 <h2>أسئلة عن الورد اليومي</h2>
 ${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("\n")}</section>`,
   "hijri/index.html": hijriBlock,
+  "hifz-review/index.html": hifzBlock,
 };
 const ANCHOR = '<div class="w cards how">', ANCHORS = { "hijri/index.html": '<p>لعرض تاريخ اليوم في موقعك' };
 const faqLd = (faq) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) })}</script>`;
-// أنماط الجدول هنا لا في site.css لأن ثلاث صفحات فقط تستعملها.
+// أنماط الجدول هنا لا في site.css لأن أربع صفحات فقط تستعملها.
 const style = "<style>.tw{overflow-x:auto;margin-bottom:16px}.plan{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}.plan th,.plan td{border:1px solid var(--line);padding:8px 4px;overflow-wrap:normal}.plan thead th{background:var(--surface);color:var(--green)}@media(max-width:480px){.plan th,.plan td{font-size:.92rem}}</style>";
-const HEADS = { "ramadan/index.html": style, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}` };
+const HEADS = { "ramadan/index.html": style, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}` };
 
 const between = (html, name, block, anchor) => {
   const wrapped = `<!--${name}:start-->\n${block}\n<!--${name}:end-->\n`, re = new RegExp(`<!--${name}:start-->[\\s\\S]*?<!--${name}:end-->\n`);
