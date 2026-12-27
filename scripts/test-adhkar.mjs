@@ -13,7 +13,7 @@ for (const { slug, items } of PAGES) {
   for (const x of items) {
     assert.match(x.src, /^صحيح (البخاري|مسلم) \(\d+\)$/, x.id);
     assert.ok(main.includes(`«${x.hadith}»</p><p class="src">${x.src}</p>`) && (x.quran ? x.quran.every(([, t]) => main.includes(`<p class="ayah">${t}</p>`)) : main.includes(x.dhikr)), x.id);
-    if (x.morning) assert.ok(main.includes(`<p class="dhikr">${x.morning.dhikr}</p>`) && main.includes(x.morning.src), `${x.id}: صيغة الصباح`);
+    if (x.morning) assert.ok(main.includes(`<p class="dhikr">${x.morning.dhikr}</p>`) && main.includes(x.morning.src) && main.includes(`«${x.morning.origin}»</p><p class="src">${x.morning.originSrc}</p>`), `${x.id}: صيغة الصباح`);
     // العدد لا يُكتب إلا إن ورد في لفظ الحديث أو في سياقه المنقول
     if (!x.times.startsWith("لم يُذكر")) assert.match(x.hadith + x.says, /مِائَةَ مَرَّةٍ|مئة مرة|ثَلَاثَ مَرَّاتٍ|ثَلَاثًا|وَثَلَاثُونَ/, x.id);
   }

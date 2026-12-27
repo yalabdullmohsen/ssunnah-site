@@ -18,8 +18,10 @@ const SABAH_MASA = [
     says: "قال ﷺ:", hadith: "وَمَنْ قَالَهَا مِنَ النَّهَارِ مُوقِنًا بِهَا، فَمَاتَ مِنْ يَوْمِهِ قَبْلَ أَنْ يُمْسِيَ، فَهُوَ مِنْ أَهْلِ الْجَنَّةِ، وَمَنْ قَالَهَا مِنَ اللَّيْلِ وَهُوَ مُوقِنٌ بِهَا، فَمَاتَ قَبْلَ أَنْ يُصْبِحَ، فَهُوَ مِنْ أَهْلِ الْجَنَّةِ", src: "صحيح البخاري (6306)" },
   { id: "amsayna", name: "أمسينا وأمسى الملك لله", when: "صباحًا ومساءً", times: NONE,
     dhikr: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
-    says: "كان ﷺ يقوله إذا أمسى. قال ابن مسعود رضي الله عنه:", hadith: "وَإِذَا أَصْبَحَ قَالَ ذَلِكَ أَيْضًا: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ", src: "صحيح مسلم (2723)",
-    morning: { dhikr: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، أَسْأَلُكَ مِنْ خَيْرِ هَذَا الْيَوْمِ، وَمِنْ خَيْرِ مَا فِيهِ، وَخَيْرِ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنَ الْكَسَلِ وَالْهَرَمِ، وَسُوءِ الْعُمُرِ، وَفِتْنَةِ الدَّجَّالِ، وَعَذَابِ الْقَبْرِ",
+    says: "قال ابن مسعود رضي الله عنه:", hadith: "كَانَ نَبِيُّ اللَّهِ ﷺ إِذَا أَمْسَى قَالَ: أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ", src: "صحيح مسلم (2723)",
+    morning: { origin: "وَإِذَا أَصْبَحَ قَالَ ذَلِكَ أَيْضًا: أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ", originSrc: "صحيح مسلم (2723)",
+      note: "فالذكر نفسه يُقال في الصباح، وهذا أصل الصيغة المشهورة «أصبحنا وأصبح الملك لله». ولم يكتب مسلم بقية لفظها. وجاء للصباح لفظ كامل في رواية ابن حبان:",
+      dhikr: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، أَسْأَلُكَ مِنْ خَيْرِ هَذَا الْيَوْمِ، وَمِنْ خَيْرِ مَا فِيهِ، وَخَيْرِ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنَ الْكَسَلِ وَالْهَرَمِ، وَسُوءِ الْعُمُرِ، وَفِتْنَةِ الدَّجَّالِ، وَعَذَابِ الْقَبْرِ",
       says: "قال ابن مسعود رضي الله عنه:", hadith: "كَانَ النَّبِيُّ ﷺ يَقُولُ إِذَا أَصْبَحَ", src: "صحيح ابن حبان (963)، وصححه الألباني" } },
   { id: "mia", name: "سبحان الله وبحمده", when: "صباحًا ومساءً", times: "مئة مرة",
     dhikr: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
@@ -94,7 +96,7 @@ const LINKS = {
 export const PAGES = [
   { slug: "sabah-masa", items: SABAH_MASA, h1: "أذكار الصباح والمساء من الصحيحين", title: "أذكار الصباح والمساء مكتوبة من صحيح البخاري ومسلم",
     desc: "أذكار الصباح والمساء مكتوبة بالتشكيل من صحيح البخاري وصحيح مسلم، مع وقت كل ذكر وعدده وفضله ورقم الحديث، وورقة PDF للطباعة.",
-    lead: "سبعة أذكار مكتوبة بالتشكيل، مع وقتها وعددها ورقم الحديث. وصيغة الصباح من «أمسينا» في صحيح ابن حبان.", extra: "وصيغة الصباح في «أمسينا» من صحيح ابن حبان. ", tight: true },
+    lead: "سبعة أذكار مكتوبة بالتشكيل، مع وقتها وعددها ورقم الحديث. واللفظ الكامل لذكر «أصبحنا» من صحيح ابن حبان.", extra: "واللفظ الكامل لذكر «أصبحنا» من صحيح ابن حبان. ", tight: true },
   { slug: "nawm", items: NAWM, h1: "أذكار النوم من الصحيحين", title: "أذكار النوم مكتوبة من صحيح البخاري ومسلم",
     desc: "أذكار النوم مكتوبة بالتشكيل من صحيح البخاري وصحيح مسلم: آية الكرسي والمعوذات والتسبيح وأدعية النوم، مع العدد ورقم الحديث وورقة PDF للطباعة.",
     lead: "تسعة أذكار تقال عند النوم، مكتوبة بالتشكيل مع عددها ورقم الحديث." },
@@ -109,7 +111,7 @@ const src = (x) => `<p class="src">${x.src}</p>`;
 const text = (x) => x.quran
   ? `${x.quran.map(([name, t, first]) => `${name ? `<h3>${name}</h3>` : ""}${first ? `<p class="ayah">${first}</p>` : ""}<p class="ayah">${t}</p>`).join("")}<p class="src">${x.note}</p>`
   : `${x.morning ? "<h3>في المساء</h3>" : ""}<p class="dhikr">${x.dhikr}</p>`;
-const morning = (m) => (m ? `<h3>في الصباح</h3><p class="dhikr">${m.dhikr}</p><p>${m.says} «${m.hadith}»</p>${src(m)}` : "");
+const morning = (m) => (m ? `<h3>في الصباح</h3><p>في الحديث نفسه: «${m.origin}»</p><p class="src">${m.originSrc}</p><p>${m.note}</p><p class="dhikr">${m.dhikr}</p><p>${m.says} «${m.hadith}»</p>${src(m)}` : "");
 const TANZIL = '<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>';
 const body = ({ slug, items, extra = "" }) => `<article class="w read">
 <p><a class="btn" href="${pdf(slug)}" download>نزّل الأذكار PDF للطباعة</a></p>
@@ -164,7 +166,7 @@ const sheet = ({ slug, items, h1, lead, tight }) => `<!doctype html><html lang="
 section{border-top:.5pt solid #D6CEBB;padding:${tight ? 1 : 2}mm 0;break-inside:avoid}h3{font-size:9.5pt;margin:1mm 0 0;color:#444F49}.q{font-family:Amiri;font-size:${tight ? "13.5pt;line-height:1.65" : "15pt;line-height:1.75"}}h2{font-size:11pt;margin:0;color:#1F5C46}.d{font-size:${tight ? "12pt;line-height:1.6" : "13pt;line-height:1.8"}}.s{color:#444F49;font-size:9pt}
 footer{border-top:.5pt solid #D6CEBB;padding-top:2.5mm;color:#444F49;display:flex;justify-content:space-between;align-items:center}footer img{width:15mm;height:15mm}</style>
 <h1>${h1}</h1><p class="in">${lead}</p>
-${items.map((x) => `<section><h2>${x.name}</h2>${x.quran ? x.quran.map(([name, t, first]) => `${name ? `<h3>${name}</h3>` : ""}<p class="q">${first ? `${first}<br>` : ""}${t}</p>`).join("") : `${x.morning ? "<h3>في المساء</h3>" : ""}<p class="d">${x.dhikr}</p>`}<p class="s"><b>الوقت:</b> ${x.when}. <b>العدد:</b> ${x.times}. ${x.src}.</p>${x.morning ? `<h3>في الصباح</h3><p class="d">${x.morning.dhikr}</p><p class="s">${x.morning.src}.</p>` : ""}</section>`).join("")}
+${items.map((x) => `<section><h2>${x.name}</h2>${x.quran ? x.quran.map(([name, t, first]) => `${name ? `<h3>${name}</h3>` : ""}<p class="q">${first ? `${first}<br>` : ""}${t}</p>`).join("") : `${x.morning ? "<h3>في المساء</h3>" : ""}<p class="d">${x.dhikr}</p>`}<p class="s"><b>الوقت:</b> ${x.when}. <b>العدد:</b> ${x.times}. ${x.src}.</p>${x.morning ? `<h3>في الصباح</h3><p class="s">«${x.morning.origin}» ${x.morning.originSrc}. وجاء بلفظ كامل:</p><p class="d">${x.morning.dhikr}</p><p class="s">${x.morning.src}.</p>` : ""}</section>`).join("")}
 <footer><span>من سُنّة، مجاني للطباعة والتوزيع<br><span dir="ltr">ssunnah.com/adhkar/${slug}</span></span><span style="display:flex;align-items:center;gap:3mm;white-space:nowrap">تطبيق سُنّة للآيفون والآيباد<img src="${new URL("assets/qr.svg", root)}" alt=""></span></footer></html>`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
