@@ -1,7 +1,9 @@
-// جداول مكتوبة في صفحتي ختمة رمضان وحاسبة الورد، محسوبة من assets/khatma.js نفسه حتى لا يختلف الجدول عن الأداة.
+// جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري، محسوبة من منطق الأدوات نفسه (assets/khatma.js وassets/hijri.js) حتى لا يختلف الجدول عنها.
+// ويكتب ملف المواعيد assets/hijri.ics.
 // الاستعمال: node scripts/build-tables.mjs، و--check للفحص، و--print يطبع صفحة ورقة A4 (تُحوَّل إلى assets/khatma-ramadan-29.pdf).
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { FAQ as HIJRI_FAQ, block as hijriBlock, ics } from "./hijri-dates.mjs";
 await import("../assets/khatma.js");
 const K = globalThis.Khatma, PRAYERS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
 const root = new URL("..", import.meta.url);
@@ -45,12 +47,13 @@ ${spans}
 <p>لختمة رمضان <a href="/ramadan/">جدول جاهز على الصلوات الخمس</a> بملف PDF للطباعة.</p>
 <h2>أسئلة عن الورد اليومي</h2>
 ${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("\n")}</section>`,
+  "hijri/index.html": hijriBlock,
 };
-const ANCHOR = '<div class="w cards how">';
-const faqLd = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) })}</script>`;
-// أنماط الجدول هنا لا في site.css لأن صفحتين فقط تستعملانها.
+const ANCHOR = '<div class="w cards how">', ANCHORS = { "hijri/index.html": '<p>لعرض تاريخ اليوم في موقعك' };
+const faqLd = (faq) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) })}</script>`;
+// أنماط الجدول هنا لا في site.css لأن ثلاث صفحات فقط تستعملها.
 const style = "<style>.tw{overflow-x:auto;margin-bottom:16px}.plan{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}.plan th,.plan td{border:1px solid var(--line);padding:8px 4px;overflow-wrap:normal}.plan thead th{background:var(--surface);color:var(--green)}@media(max-width:480px){.plan th,.plan td{font-size:.92rem}}</style>";
-const HEADS = { "ramadan/index.html": style, "wird/index.html": `${style}\n${faqLd}` };
+const HEADS = { "ramadan/index.html": style, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}` };
 
 const between = (html, name, block, anchor) => {
   const wrapped = `<!--${name}:start-->\n${block}\n<!--${name}:end-->\n`, re = new RegExp(`<!--${name}:start-->[\\s\\S]*?<!--${name}:end-->\n`);
@@ -59,10 +62,11 @@ const between = (html, name, block, anchor) => {
   return html.replace(anchor, () => wrapped + anchor);
 };
 export const render = (file, html) => {
-  html = between(html, "tables", BLOCKS[file], ANCHOR);
+  html = between(html, "tables", BLOCKS[file], ANCHORS[file] ?? ANCHOR);
   return between(html, "tables-head", HEADS[file], "</head>");
 };
 
+const ICS = "assets/hijri.ics";
 const sheet = () => `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>جدول ختمة رمضان على الصلوات الخمس</title>
 <style>@font-face{font-family:Cairo;src:url(${new URL("assets/cairo-Regular.woff2", root)})}@font-face{font-family:Cairo;font-weight:700;src:url(${new URL("assets/cairo-Bold.woff2", root)})}
 @page{size:A4;margin:12mm 14mm}body{font-family:Cairo;color:#17241E;font-size:10pt;margin:0}h1{font-size:19pt;margin:0;color:#1F5C46}p{margin:1mm 0 3mm;color:#444F49}
@@ -74,8 +78,8 @@ footer{display:flex;justify-content:space-between;align-items:center;margin-top:
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes("--print")) process.stdout.write(sheet());
-  else for (const file of Object.keys(BLOCKS)) {
-    const url = new URL(file, root), html = readFileSync(url, "utf8"), next = render(file, html);
+  else for (const file of [...Object.keys(BLOCKS), ICS]) {
+    const url = new URL(file, root), html = existsSync(url) ? readFileSync(url, "utf8") : "", next = file === ICS ? ics() : render(file, html);
     if (next === html) continue;
     if (process.argv.includes("--check")) { console.error(`${file}: الجدول قديم، شغّل scripts/build-tables.mjs`); process.exitCode = 1; }
     else writeFileSync(url, next);

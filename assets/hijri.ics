@@ -1,0 +1,369 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ssunnah.com//hijri//AR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:المواعيد الهجرية
+REFRESH-INTERVAL;VALUE=DURATION:P7D
+X-PUBLISHED-TTL:P7D
+BEGIN:VEVENT
+UID:1448-1-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20260616
+DTEND;VALUE=DATE:20260617
+SUMMARY:أول السنة الهجرية 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-1-10@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20260625
+DTEND;VALUE=DATE:20260626
+SUMMARY:يوم عاشوراء 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-2-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20260715
+DTEND;VALUE=DATE:20260716
+SUMMARY:أول صفر 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-3-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20260814
+DTEND;VALUE=DATE:20260815
+SUMMARY:أول ربيع الأول 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-4-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20260912
+DTEND;VALUE=DATE:20260913
+SUMMARY:أول ربيع الآخر 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-5-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20261012
+DTEND;VALUE=DATE:20261013
+SUMMARY:أول جمادى الأولى 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-6-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20261111
+DTEND;VALUE=DATE:20261112
+SUMMARY:أول جمادى الآخرة 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-7-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:أول رجب 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-8-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:أول شعبان 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-9-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:أول رمضان 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-10-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:عيد الفطر 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-11-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:أول ذو القعدة 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-12-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270507
+DTEND;VALUE=DATE:20270508
+SUMMARY:أول ذو الحجة 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-12-9@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:يوم عرفة 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1448-12-10@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270516
+DTEND;VALUE=DATE:20270517
+SUMMARY:عيد الأضحى 1448
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-1-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270606
+DTEND;VALUE=DATE:20270607
+SUMMARY:أول السنة الهجرية 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-1-10@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:يوم عاشوراء 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-2-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270705
+DTEND;VALUE=DATE:20270706
+SUMMARY:أول صفر 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-3-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270803
+DTEND;VALUE=DATE:20270804
+SUMMARY:أول ربيع الأول 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-4-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20270902
+DTEND;VALUE=DATE:20270903
+SUMMARY:أول ربيع الآخر 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-5-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:أول جمادى الأولى 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-6-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20271031
+DTEND;VALUE=DATE:20271101
+SUMMARY:أول جمادى الآخرة 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-7-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20271129
+DTEND;VALUE=DATE:20271130
+SUMMARY:أول رجب 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-8-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20271229
+DTEND;VALUE=DATE:20271230
+SUMMARY:أول شعبان 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-9-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280128
+DTEND;VALUE=DATE:20280129
+SUMMARY:أول رمضان 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-10-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280226
+DTEND;VALUE=DATE:20280227
+SUMMARY:عيد الفطر 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-11-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280327
+DTEND;VALUE=DATE:20280328
+SUMMARY:أول ذو القعدة 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-12-1@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280426
+DTEND;VALUE=DATE:20280427
+SUMMARY:أول ذو الحجة 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-12-9@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280504
+DTEND;VALUE=DATE:20280505
+SUMMARY:يوم عرفة 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:1449-12-10@ssunnah.com
+DTSTAMP:20261227T000000Z
+DTSTART;VALUE=DATE:20280505
+DTEND;VALUE=DATE:20280506
+SUMMARY:عيد الأضحى 1449
+DESCRIPTION:تاريخ حسابي بتقويم أم القرى، وثبو
+ ت دخول الشهر لجهة بلدك، وقد يختلف عنه بي
+ وم.
+URL:https://ssunnah.com/hijri/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
