@@ -2,9 +2,11 @@
 // مولّد صفحات المحتوى الثابتة. الاستعمال: node scripts/build-content.mjs <مجلد app/ios/Data>
 // المدخل هو تصدير التطبيق المحجوبة عناصرُه سلفًا. الناتج حتمي: لا تواريخ ولا عشوائية.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
+import { buildDiscovery } from "./build-discovery.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -61,6 +63,29 @@ export function quizDefect(q, names, quran) {
   if (badQuotes(text, quran).length) return "اقتباس لا يطابق المصحف";
 }
 
+// تحدي «أكمل الآية» من بنك التطبيق كما هو: سؤال موثق، خياراته الأربعة مختلفة، والآية المركبة من السؤال والجواب تطابق نص المصحف.
+export const CHALLENGE = ["quiz-ayah-101-4", "quiz-ayah-113-5", "quiz-ayah-114-5"];
+function loadChallenge(j, quran, names) {
+  const all = [1, 2, 3, 4, 5, 6, 7].flatMap((n) => j(`knowledge/quiz/batch-00${n}.json`).items);
+  return CHALLENGE.map((id, i) => {
+    const q = all.find((x) => x.id === id), options = q?.meta.options.map((o) => o.trim()), [s, a] = (q?.evidences[0]?.ref ?? ":").split(":").map(Number);
+    const stem = q?.body.match(/^أكمل: (.+) …/)?.[1];
+    // علامات الضبط والوقف الصغيرة لا يرسمها خط الموقع بدقة، فلا تُختار آية فيها
+    if (q?.review_status !== "verified" || !stem || /[\u06D6-\u06ED]/.test(stem + options.join("")) || new Set(options).size !== 4 || badQuotes(`﴿${stem} ${q.meta.correct}﴾`, quran).length || q.evidences[0].text.trim() !== `${stem} ${q.meta.correct}`)
+      throw new Error(`سؤال التحدي ${id} لا يصلح للنشر`);
+    const c = options.indexOf(q.meta.correct), at = (i * 2 + 1) % 4;   // موضع ثابت متغيّر بين الأسئلة، فالبناء حتمي
+    [options[c], options[at]] = [options[at], options[c]];
+    return { id, stem, options, correct: at, ref: `سورة ${names[s - 1]}، الآية ${a}` };
+  });
+}
+const challengeHtml = (qs) => `<style>#challenge{margin-bottom:24px}#challenge .btn{border:0;font:inherit;font-weight:700}.opt{display:block;width:100%;min-height:48px;margin:8px 0;padding:8px 16px;border:1px solid var(--line,#cfd8cf);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:1.15rem;line-height:2.1;text-align:start;cursor:pointer}.opt:disabled{cursor:default;opacity:1}.opt.ok{border:2px solid #2f7d5b}.opt.no{border:2px dashed #a3472f}</style>
+<section class="card" id="challenge" data-set="${CHALLENGE.join(",")}" hidden aria-labelledby="challenge-h"><h2 id="challenge-h">تحدي 3 أسئلة: أكمل الآية</h2>
+${qs.map((q, i) => `<div data-q="${q.correct}"><h3 tabindex="-1">السؤال ${i + 1} من ${qs.length}</h3><p class="ayah">${esc(q.stem)} …</p>${q.options.map((o) => `<button type="button" class="opt" data-o>${esc(o)}</button>`).join("")}<div data-fb role="status" hidden><p data-v></p><p class="src">المرجع: ${esc(q.ref)}</p><button type="button" class="btn" data-next>${i + 1 < qs.length ? "السؤال التالي" : "النتيجة"}</button></div></div>`).join("\n")}
+<div data-end hidden><h3 tabindex="-1">انتهى التحدي</h3><p data-s></p><p class="src">النتيجة في هذه الصفحة فقط، ولا تنتقل إلى التطبيق.</p><button type="button" class="btn" data-again>أعد التحدي</button> <a href="/game/">أسئلة أكثر في لعبة سُنّة</a></div>
+</section><!--challenge:end-->
+<script defer src="/assets/quiz-challenge.js"></script>
+`;
+
 export function load(dir) {
   const j = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
   const surahs = j("quran/surah-stories.json").filter((s) => s.source && s.namingReason);
@@ -86,7 +111,11 @@ export function load(dir) {
   for (let i = 0; quiz.length < QUIZ_COUNT && i < pool.length; i++)
     for (const s of order) if (quiz.length < QUIZ_COUNT && bySection.get(s)[i]) quiz.push(bySection.get(s)[i]);
   quiz.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
-  return { surahs, people, prophets, held, quiz };
+  // فضل الأذكار: كل عنصر مع نص حديثه كاملًا من الصحيحين برقمه.
+  const fadl = j("adhkar/adhkar-fadl.json");
+  // لا يُنشر على الموقع عنصر يخصّ عنوانه ذكرًا بعينه وحديثه في الذكر عمومًا، حتى يراجعه مختص.
+  fadl.items = fadl.items.filter((x) => !FADL_HELD.has(`${x.repoFile.split("/").at(-1)}:${x.repoN}`));
+  return { surahs, people, prophets, held, quiz, fadl, challenge: loadChallenge(j, quran, names) };
 }
 
 // أسئلة «اختبر معلوماتك» المنشورة التي يذكر حقل مرجعها السورة برقم آية.
@@ -113,8 +142,12 @@ let T;
 const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
 
 const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
-const sectionNav = (current) =>
-  `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${SECTIONS.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
+// صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
+export const FADL = "/adhkar/fadl/";
+export const FADL_HELD = new Set(["bukhari.json:6407"]);
+const HUB_SECTIONS = [...SECTIONS, [FADL, "فضل الأذكار"]];
+const sectionNav = (current, items = SECTIONS) =>
+  `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${items.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
 // الأدوات المجانية: مصدر واحد لبطاقات الرئيسية وللتنقل بين الأدوات.
 const TOOLS = [
@@ -167,7 +200,7 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=14">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="sub">
@@ -184,9 +217,10 @@ ${T.symbol}
 ${body}
 <aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
 </article>
-${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section)}
+${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
+<div class="bar" id="bar"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
 </body>
 </html>
 `;
@@ -199,7 +233,7 @@ const paras = (text) =>
     .map((l) => (/^[٠-٩]+\. /.test(l) && l.length < 100 ? `<h3>${esc(l)}</h3>` : `<p>${esc(l)}</p>`)).join("\n");
 const links = (items, cls = "links") => `<ul class="${cls}">${items.map(([h, n, small]) => `<li><a href="${h}">${esc(n)}${small ? `<small>${esc(small)}</small>` : ""}</a></li>`).join("")}</ul>`;
 
-export function render({ surahs, people, prophets, quiz }) {
+export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
   T = template();
   const out = new Map();
   const add = (p) => out.set(p.path, page(p));
@@ -278,14 +312,24 @@ export function render({ surahs, people, prophets, quiz }) {
   });
 
   add({
-    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [], tool: true,
+    path: "/quiz/", section: "/quiz/", deep: "quiz", crumbs: [], tool: true, tanzil: true,
     title: titled("أسئلة دينية وأجوبتها مع المراجع"),
     desc: `${quiz.length} سؤالًا في ${[...new Set(quiz.map((q) => q.section))].slice(0, 4).join(" و")} وغيرها، مع الجواب ومرجعه.`,
     h1: "اختبر معلوماتك", lead: "فكّر في الجواب ثم اضغط لإظهاره. لكل سؤال مرجعه.",
-    body: quiz.map((q, i) =>
+    body: challengeHtml(challenge) + quiz.map((q, i) =>
       `<section class="qa" id="${esc(q.id)}"><h2>${i + 1}. ${esc(q.question)}</h2><p class="src">${esc(q.section)}</p><details><summary>أظهر الجواب</summary><p>${esc(q.answer)}</p>` +
       (q.explanation && q.explanation !== q.answer ? `<p>${esc(q.explanation)}</p>` : "") +
       `<p class="src">المرجع: ${esc(q.reference)}</p></details></section>`).join("\n"),
+  });
+  add({
+    path: FADL, section: FADL, deep: "adhkar", crumbs: [["/adhkar/", "الأذكار"]],
+    title: titled("فضل الأذكار من صحيح البخاري ومسلم"),
+    desc: `${fadl.items.length} حديثًا في فضل الأذكار من صحيح البخاري وصحيح مسلم، مع الذكر ورقم الحديث ودرجته.`,
+    h1: "فضل الأذكار", lead: "الذكر وما ورد فيه من صحيح البخاري ومسلم، برقم الحديث.",
+    body:
+      fadl.items.map((x) =>
+        `<section class="qa" id="${esc(x.id)}"><h2>${esc(x.dhikr)}</h2><p>${esc(fadl.prefix)}«${esc(x.fadl)}»</p><p class="src">${esc(x.source)} · الدرجة: ${esc(x.grade)}</p></section>`).join("\n") +
+      `\n<p class="src">النسخة الرقمية لنص الصحيحين من مشروع <a href="https://github.com/fawazahmed0/hadith-api">fawazahmed0/hadith-api</a> (رخصة Unlicense). <a href="/sources/">مصادر المحتوى</a></p>\n`,
   });
   return out;
 }
@@ -306,7 +350,7 @@ export function redirects({ people, prophets }) {
 <title>انتقلت الصفحة | سُنّة</title>
 <link rel="canonical" href="${BASE}/prophets/${to}/">
 <meta http-equiv="refresh" content="0; url=/prophets/${to}/">
-<link rel="stylesheet" href="/assets/site.css?v=14">
+<link rel="stylesheet" href="/assets/site.css?v=17">
 </head>
 <body class="sub">
 <main class="w read"><p>انتقلت الصفحة إلى <a href="/prophets/${to}/">قصة ${esc(published.get(to))}</a>.</p></main>
@@ -327,6 +371,13 @@ const patch = (file, block, anchor, name) => {
   writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor, name));
 };
 
+/** تاريخ آخر تغيير فعلي للصفحة من git؛ صفحة عُدّلت الآن أو جديدة = اليوم. */
+const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim();
+const lastmod = (p) => {
+  const f = `${p.slice(1)}index.html`;
+  return (!git("status", "--porcelain", "--", f) && git("log", "-1", "--format=%cs", "--", f)) || new Date().toISOString().slice(0, 10);
+};
+
 export function build(dataDir) {
   const data = load(dataDir);
   const pages = render(data);
@@ -335,22 +386,23 @@ export function build(dataDir) {
     mkdirSync(join(ROOT, path), { recursive: true });
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
-  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc></url>`).join("\n"), "</urlset>");
-  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add".split(" ").map((d) => `${d}/index.html`)])
-    patch(f, sectionNav(), "</main>");
+  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join("\n"), "</urlset>");
+  for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add prayer-times/widget".split(" ").map((d) => `${d}/index.html`)])
+    patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
   patch("index.html", cards, '<div class="w"><section class="faq">', "tools");
   for (const [path] of TOOLS.filter(([p]) => p !== "/quiz/")) patch(`${path.slice(1)}index.html`, toolsNav(path), "</main>", "tools");
   const llms = join(ROOT, "llms.txt");
-  const block = `\n<!--content:start-->\n## محتوى للقراءة\n\n${SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
-  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  const block = `<!--content:start-->\n## محتوى للقراءة\n\n${HUB_SECTIONS.map(([h, n]) => `- [${n}](${BASE}${h})`).join("\n")}\n<!--content:end-->\n`;
+  writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
+  buildDiscovery(ROOT);
   return { data, pages, moved };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv[2]) { console.error("الاستعمال: node scripts/build-content.mjs <مجلد Data>"); process.exit(2); }
   const { data, pages, moved } = build(process.argv[2]);
-  console.log({ pages: pages.size, surahs: data.surahs.length, redirects: moved.size, prophets: data.prophets.length, quiz: data.quiz.length, heldProphets: data.held.map((h) => h.slug),
+  console.log({ pages: pages.size, surahs: data.surahs.length, redirects: moved.size, prophets: data.prophets.length, quiz: data.quiz.length, fadl: data.fadl.items.length, heldProphets: data.held.map((h) => h.slug),
     omittedLessons: data.surahs.reduce((n, s) => n + s.lessons.length - lessonsOf(s).length, 0),
     surahsWithoutLessons: data.surahs.filter((s) => !lessonsOf(s).length).length });
 }

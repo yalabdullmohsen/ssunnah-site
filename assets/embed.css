@@ -13,10 +13,10 @@ h1{font-size:1rem;color:var(--green)}
 a{color:var(--green)}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .by{margin-top:auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--soft)}
-.by a{display:inline-block;padding:2px 0}
+.by a{display:inline-block;min-width:44px;padding:13px 0}
 form{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 label{display:flex;flex-direction:column;font-size:.82rem;color:var(--soft)}
-input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 8px;width:100%}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 8px;width:100%}
 button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
 ul{list-style:none}li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--line)}
 .nav{display:flex;gap:8px}

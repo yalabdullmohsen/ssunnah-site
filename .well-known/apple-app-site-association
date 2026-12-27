@@ -53,6 +53,888 @@
           },
           {
             "/": "/quran/surah-stories/"
+          },
+          {
+            "/": "/ramadan"
+          },
+          {
+            "/": "/ramadan/"
+          },
+          {
+            "/": "/game"
+          },
+          {
+            "/": "/game/"
+          },
+          {
+            "/": "/lessons/add"
+          },
+          {
+            "/": "/lessons/add/"
+          },
+          {
+            "/": "/prophets/adam"
+          },
+          {
+            "/": "/prophets/adam/"
+          },
+          {
+            "/": "/prophets/al-yasa"
+          },
+          {
+            "/": "/prophets/al-yasa/"
+          },
+          {
+            "/": "/prophets/ayyub"
+          },
+          {
+            "/": "/prophets/ayyub/"
+          },
+          {
+            "/": "/prophets/dawud"
+          },
+          {
+            "/": "/prophets/dawud/"
+          },
+          {
+            "/": "/prophets/dhul-kifl"
+          },
+          {
+            "/": "/prophets/dhul-kifl/"
+          },
+          {
+            "/": "/prophets/harun"
+          },
+          {
+            "/": "/prophets/harun/"
+          },
+          {
+            "/": "/prophets/hud"
+          },
+          {
+            "/": "/prophets/hud/"
+          },
+          {
+            "/": "/prophets/ibrahim"
+          },
+          {
+            "/": "/prophets/ibrahim/"
+          },
+          {
+            "/": "/prophets/idris"
+          },
+          {
+            "/": "/prophets/idris/"
+          },
+          {
+            "/": "/prophets/ilyas"
+          },
+          {
+            "/": "/prophets/ilyas/"
+          },
+          {
+            "/": "/prophets/is-haq"
+          },
+          {
+            "/": "/prophets/is-haq/"
+          },
+          {
+            "/": "/prophets/ismail"
+          },
+          {
+            "/": "/prophets/ismail/"
+          },
+          {
+            "/": "/prophets/lut"
+          },
+          {
+            "/": "/prophets/lut/"
+          },
+          {
+            "/": "/prophets/muhammad"
+          },
+          {
+            "/": "/prophets/muhammad/"
+          },
+          {
+            "/": "/prophets/musa"
+          },
+          {
+            "/": "/prophets/musa/"
+          },
+          {
+            "/": "/prophets/nuh"
+          },
+          {
+            "/": "/prophets/nuh/"
+          },
+          {
+            "/": "/prophets/salih"
+          },
+          {
+            "/": "/prophets/salih/"
+          },
+          {
+            "/": "/prophets/shuayb"
+          },
+          {
+            "/": "/prophets/shuayb/"
+          },
+          {
+            "/": "/prophets/sulayman"
+          },
+          {
+            "/": "/prophets/sulayman/"
+          },
+          {
+            "/": "/prophets/yahya"
+          },
+          {
+            "/": "/prophets/yahya/"
+          },
+          {
+            "/": "/prophets/yaqub"
+          },
+          {
+            "/": "/prophets/yaqub/"
+          },
+          {
+            "/": "/prophets/yunus"
+          },
+          {
+            "/": "/prophets/yunus/"
+          },
+          {
+            "/": "/prophets/yusuf"
+          },
+          {
+            "/": "/prophets/yusuf/"
+          },
+          {
+            "/": "/prophets/zakariyya"
+          },
+          {
+            "/": "/prophets/zakariyya/"
+          },
+          {
+            "/": "/quran/surah-stories/1"
+          },
+          {
+            "/": "/quran/surah-stories/1/"
+          },
+          {
+            "/": "/quran/surah-stories/2"
+          },
+          {
+            "/": "/quran/surah-stories/2/"
+          },
+          {
+            "/": "/quran/surah-stories/3"
+          },
+          {
+            "/": "/quran/surah-stories/3/"
+          },
+          {
+            "/": "/quran/surah-stories/4"
+          },
+          {
+            "/": "/quran/surah-stories/4/"
+          },
+          {
+            "/": "/quran/surah-stories/5"
+          },
+          {
+            "/": "/quran/surah-stories/5/"
+          },
+          {
+            "/": "/quran/surah-stories/6"
+          },
+          {
+            "/": "/quran/surah-stories/6/"
+          },
+          {
+            "/": "/quran/surah-stories/7"
+          },
+          {
+            "/": "/quran/surah-stories/7/"
+          },
+          {
+            "/": "/quran/surah-stories/8"
+          },
+          {
+            "/": "/quran/surah-stories/8/"
+          },
+          {
+            "/": "/quran/surah-stories/9"
+          },
+          {
+            "/": "/quran/surah-stories/9/"
+          },
+          {
+            "/": "/quran/surah-stories/10"
+          },
+          {
+            "/": "/quran/surah-stories/10/"
+          },
+          {
+            "/": "/quran/surah-stories/11"
+          },
+          {
+            "/": "/quran/surah-stories/11/"
+          },
+          {
+            "/": "/quran/surah-stories/12"
+          },
+          {
+            "/": "/quran/surah-stories/12/"
+          },
+          {
+            "/": "/quran/surah-stories/13"
+          },
+          {
+            "/": "/quran/surah-stories/13/"
+          },
+          {
+            "/": "/quran/surah-stories/14"
+          },
+          {
+            "/": "/quran/surah-stories/14/"
+          },
+          {
+            "/": "/quran/surah-stories/15"
+          },
+          {
+            "/": "/quran/surah-stories/15/"
+          },
+          {
+            "/": "/quran/surah-stories/16"
+          },
+          {
+            "/": "/quran/surah-stories/16/"
+          },
+          {
+            "/": "/quran/surah-stories/17"
+          },
+          {
+            "/": "/quran/surah-stories/17/"
+          },
+          {
+            "/": "/quran/surah-stories/18"
+          },
+          {
+            "/": "/quran/surah-stories/18/"
+          },
+          {
+            "/": "/quran/surah-stories/19"
+          },
+          {
+            "/": "/quran/surah-stories/19/"
+          },
+          {
+            "/": "/quran/surah-stories/20"
+          },
+          {
+            "/": "/quran/surah-stories/20/"
+          },
+          {
+            "/": "/quran/surah-stories/21"
+          },
+          {
+            "/": "/quran/surah-stories/21/"
+          },
+          {
+            "/": "/quran/surah-stories/22"
+          },
+          {
+            "/": "/quran/surah-stories/22/"
+          },
+          {
+            "/": "/quran/surah-stories/23"
+          },
+          {
+            "/": "/quran/surah-stories/23/"
+          },
+          {
+            "/": "/quran/surah-stories/24"
+          },
+          {
+            "/": "/quran/surah-stories/24/"
+          },
+          {
+            "/": "/quran/surah-stories/25"
+          },
+          {
+            "/": "/quran/surah-stories/25/"
+          },
+          {
+            "/": "/quran/surah-stories/26"
+          },
+          {
+            "/": "/quran/surah-stories/26/"
+          },
+          {
+            "/": "/quran/surah-stories/27"
+          },
+          {
+            "/": "/quran/surah-stories/27/"
+          },
+          {
+            "/": "/quran/surah-stories/28"
+          },
+          {
+            "/": "/quran/surah-stories/28/"
+          },
+          {
+            "/": "/quran/surah-stories/29"
+          },
+          {
+            "/": "/quran/surah-stories/29/"
+          },
+          {
+            "/": "/quran/surah-stories/30"
+          },
+          {
+            "/": "/quran/surah-stories/30/"
+          },
+          {
+            "/": "/quran/surah-stories/31"
+          },
+          {
+            "/": "/quran/surah-stories/31/"
+          },
+          {
+            "/": "/quran/surah-stories/32"
+          },
+          {
+            "/": "/quran/surah-stories/32/"
+          },
+          {
+            "/": "/quran/surah-stories/33"
+          },
+          {
+            "/": "/quran/surah-stories/33/"
+          },
+          {
+            "/": "/quran/surah-stories/34"
+          },
+          {
+            "/": "/quran/surah-stories/34/"
+          },
+          {
+            "/": "/quran/surah-stories/35"
+          },
+          {
+            "/": "/quran/surah-stories/35/"
+          },
+          {
+            "/": "/quran/surah-stories/36"
+          },
+          {
+            "/": "/quran/surah-stories/36/"
+          },
+          {
+            "/": "/quran/surah-stories/37"
+          },
+          {
+            "/": "/quran/surah-stories/37/"
+          },
+          {
+            "/": "/quran/surah-stories/38"
+          },
+          {
+            "/": "/quran/surah-stories/38/"
+          },
+          {
+            "/": "/quran/surah-stories/39"
+          },
+          {
+            "/": "/quran/surah-stories/39/"
+          },
+          {
+            "/": "/quran/surah-stories/40"
+          },
+          {
+            "/": "/quran/surah-stories/40/"
+          },
+          {
+            "/": "/quran/surah-stories/41"
+          },
+          {
+            "/": "/quran/surah-stories/41/"
+          },
+          {
+            "/": "/quran/surah-stories/42"
+          },
+          {
+            "/": "/quran/surah-stories/42/"
+          },
+          {
+            "/": "/quran/surah-stories/43"
+          },
+          {
+            "/": "/quran/surah-stories/43/"
+          },
+          {
+            "/": "/quran/surah-stories/44"
+          },
+          {
+            "/": "/quran/surah-stories/44/"
+          },
+          {
+            "/": "/quran/surah-stories/45"
+          },
+          {
+            "/": "/quran/surah-stories/45/"
+          },
+          {
+            "/": "/quran/surah-stories/46"
+          },
+          {
+            "/": "/quran/surah-stories/46/"
+          },
+          {
+            "/": "/quran/surah-stories/47"
+          },
+          {
+            "/": "/quran/surah-stories/47/"
+          },
+          {
+            "/": "/quran/surah-stories/48"
+          },
+          {
+            "/": "/quran/surah-stories/48/"
+          },
+          {
+            "/": "/quran/surah-stories/49"
+          },
+          {
+            "/": "/quran/surah-stories/49/"
+          },
+          {
+            "/": "/quran/surah-stories/50"
+          },
+          {
+            "/": "/quran/surah-stories/50/"
+          },
+          {
+            "/": "/quran/surah-stories/51"
+          },
+          {
+            "/": "/quran/surah-stories/51/"
+          },
+          {
+            "/": "/quran/surah-stories/52"
+          },
+          {
+            "/": "/quran/surah-stories/52/"
+          },
+          {
+            "/": "/quran/surah-stories/53"
+          },
+          {
+            "/": "/quran/surah-stories/53/"
+          },
+          {
+            "/": "/quran/surah-stories/54"
+          },
+          {
+            "/": "/quran/surah-stories/54/"
+          },
+          {
+            "/": "/quran/surah-stories/55"
+          },
+          {
+            "/": "/quran/surah-stories/55/"
+          },
+          {
+            "/": "/quran/surah-stories/56"
+          },
+          {
+            "/": "/quran/surah-stories/56/"
+          },
+          {
+            "/": "/quran/surah-stories/57"
+          },
+          {
+            "/": "/quran/surah-stories/57/"
+          },
+          {
+            "/": "/quran/surah-stories/58"
+          },
+          {
+            "/": "/quran/surah-stories/58/"
+          },
+          {
+            "/": "/quran/surah-stories/59"
+          },
+          {
+            "/": "/quran/surah-stories/59/"
+          },
+          {
+            "/": "/quran/surah-stories/60"
+          },
+          {
+            "/": "/quran/surah-stories/60/"
+          },
+          {
+            "/": "/quran/surah-stories/61"
+          },
+          {
+            "/": "/quran/surah-stories/61/"
+          },
+          {
+            "/": "/quran/surah-stories/62"
+          },
+          {
+            "/": "/quran/surah-stories/62/"
+          },
+          {
+            "/": "/quran/surah-stories/63"
+          },
+          {
+            "/": "/quran/surah-stories/63/"
+          },
+          {
+            "/": "/quran/surah-stories/64"
+          },
+          {
+            "/": "/quran/surah-stories/64/"
+          },
+          {
+            "/": "/quran/surah-stories/65"
+          },
+          {
+            "/": "/quran/surah-stories/65/"
+          },
+          {
+            "/": "/quran/surah-stories/66"
+          },
+          {
+            "/": "/quran/surah-stories/66/"
+          },
+          {
+            "/": "/quran/surah-stories/67"
+          },
+          {
+            "/": "/quran/surah-stories/67/"
+          },
+          {
+            "/": "/quran/surah-stories/68"
+          },
+          {
+            "/": "/quran/surah-stories/68/"
+          },
+          {
+            "/": "/quran/surah-stories/69"
+          },
+          {
+            "/": "/quran/surah-stories/69/"
+          },
+          {
+            "/": "/quran/surah-stories/70"
+          },
+          {
+            "/": "/quran/surah-stories/70/"
+          },
+          {
+            "/": "/quran/surah-stories/71"
+          },
+          {
+            "/": "/quran/surah-stories/71/"
+          },
+          {
+            "/": "/quran/surah-stories/72"
+          },
+          {
+            "/": "/quran/surah-stories/72/"
+          },
+          {
+            "/": "/quran/surah-stories/73"
+          },
+          {
+            "/": "/quran/surah-stories/73/"
+          },
+          {
+            "/": "/quran/surah-stories/74"
+          },
+          {
+            "/": "/quran/surah-stories/74/"
+          },
+          {
+            "/": "/quran/surah-stories/75"
+          },
+          {
+            "/": "/quran/surah-stories/75/"
+          },
+          {
+            "/": "/quran/surah-stories/76"
+          },
+          {
+            "/": "/quran/surah-stories/76/"
+          },
+          {
+            "/": "/quran/surah-stories/77"
+          },
+          {
+            "/": "/quran/surah-stories/77/"
+          },
+          {
+            "/": "/quran/surah-stories/78"
+          },
+          {
+            "/": "/quran/surah-stories/78/"
+          },
+          {
+            "/": "/quran/surah-stories/79"
+          },
+          {
+            "/": "/quran/surah-stories/79/"
+          },
+          {
+            "/": "/quran/surah-stories/80"
+          },
+          {
+            "/": "/quran/surah-stories/80/"
+          },
+          {
+            "/": "/quran/surah-stories/81"
+          },
+          {
+            "/": "/quran/surah-stories/81/"
+          },
+          {
+            "/": "/quran/surah-stories/82"
+          },
+          {
+            "/": "/quran/surah-stories/82/"
+          },
+          {
+            "/": "/quran/surah-stories/83"
+          },
+          {
+            "/": "/quran/surah-stories/83/"
+          },
+          {
+            "/": "/quran/surah-stories/84"
+          },
+          {
+            "/": "/quran/surah-stories/84/"
+          },
+          {
+            "/": "/quran/surah-stories/85"
+          },
+          {
+            "/": "/quran/surah-stories/85/"
+          },
+          {
+            "/": "/quran/surah-stories/86"
+          },
+          {
+            "/": "/quran/surah-stories/86/"
+          },
+          {
+            "/": "/quran/surah-stories/87"
+          },
+          {
+            "/": "/quran/surah-stories/87/"
+          },
+          {
+            "/": "/quran/surah-stories/88"
+          },
+          {
+            "/": "/quran/surah-stories/88/"
+          },
+          {
+            "/": "/quran/surah-stories/89"
+          },
+          {
+            "/": "/quran/surah-stories/89/"
+          },
+          {
+            "/": "/quran/surah-stories/90"
+          },
+          {
+            "/": "/quran/surah-stories/90/"
+          },
+          {
+            "/": "/quran/surah-stories/91"
+          },
+          {
+            "/": "/quran/surah-stories/91/"
+          },
+          {
+            "/": "/quran/surah-stories/92"
+          },
+          {
+            "/": "/quran/surah-stories/92/"
+          },
+          {
+            "/": "/quran/surah-stories/93"
+          },
+          {
+            "/": "/quran/surah-stories/93/"
+          },
+          {
+            "/": "/quran/surah-stories/94"
+          },
+          {
+            "/": "/quran/surah-stories/94/"
+          },
+          {
+            "/": "/quran/surah-stories/95"
+          },
+          {
+            "/": "/quran/surah-stories/95/"
+          },
+          {
+            "/": "/quran/surah-stories/96"
+          },
+          {
+            "/": "/quran/surah-stories/96/"
+          },
+          {
+            "/": "/quran/surah-stories/97"
+          },
+          {
+            "/": "/quran/surah-stories/97/"
+          },
+          {
+            "/": "/quran/surah-stories/98"
+          },
+          {
+            "/": "/quran/surah-stories/98/"
+          },
+          {
+            "/": "/quran/surah-stories/99"
+          },
+          {
+            "/": "/quran/surah-stories/99/"
+          },
+          {
+            "/": "/quran/surah-stories/100"
+          },
+          {
+            "/": "/quran/surah-stories/100/"
+          },
+          {
+            "/": "/quran/surah-stories/101"
+          },
+          {
+            "/": "/quran/surah-stories/101/"
+          },
+          {
+            "/": "/quran/surah-stories/102"
+          },
+          {
+            "/": "/quran/surah-stories/102/"
+          },
+          {
+            "/": "/quran/surah-stories/103"
+          },
+          {
+            "/": "/quran/surah-stories/103/"
+          },
+          {
+            "/": "/quran/surah-stories/104"
+          },
+          {
+            "/": "/quran/surah-stories/104/"
+          },
+          {
+            "/": "/quran/surah-stories/105"
+          },
+          {
+            "/": "/quran/surah-stories/105/"
+          },
+          {
+            "/": "/quran/surah-stories/106"
+          },
+          {
+            "/": "/quran/surah-stories/106/"
+          },
+          {
+            "/": "/quran/surah-stories/107"
+          },
+          {
+            "/": "/quran/surah-stories/107/"
+          },
+          {
+            "/": "/quran/surah-stories/108"
+          },
+          {
+            "/": "/quran/surah-stories/108/"
+          },
+          {
+            "/": "/quran/surah-stories/109"
+          },
+          {
+            "/": "/quran/surah-stories/109/"
+          },
+          {
+            "/": "/quran/surah-stories/110"
+          },
+          {
+            "/": "/quran/surah-stories/110/"
+          },
+          {
+            "/": "/quran/surah-stories/111"
+          },
+          {
+            "/": "/quran/surah-stories/111/"
+          },
+          {
+            "/": "/quran/surah-stories/112"
+          },
+          {
+            "/": "/quran/surah-stories/112/"
+          },
+          {
+            "/": "/quran/surah-stories/113"
+          },
+          {
+            "/": "/quran/surah-stories/113/"
+          },
+          {
+            "/": "/quran/surah-stories/114"
+          },
+          {
+            "/": "/quran/surah-stories/114/"
+          },
+          {
+            "/": "/prophets/al-yasaa"
+          },
+          {
+            "/": "/prophets/al-yasaa/"
+          },
+          {
+            "/": "/prophets/alyasa"
+          },
+          {
+            "/": "/prophets/alyasa/"
+          },
+          {
+            "/": "/prophets/ishaaq"
+          },
+          {
+            "/": "/prophets/ishaaq/"
+          },
+          {
+            "/": "/prophets/ishaq"
+          },
+          {
+            "/": "/prophets/ishaq/"
+          },
+          {
+            "/": "/prophets/zakaria"
+          },
+          {
+            "/": "/prophets/zakaria/"
+          },
+          {
+            "/": "/prophets/zakariya"
+          },
+          {
+            "/": "/prophets/zakariya/"
           }
         ]
       }

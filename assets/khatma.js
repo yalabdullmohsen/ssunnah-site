@@ -114,7 +114,8 @@
     sum.textContent = (k === 1 ? "ختمة واحدة" : "ختمتان") + " في " + d + " يومًا، عدد صفحات اليوم: " + perDay(k, d) + ".";
     var n = 0;
     plans(k, d).forEach(function (plan, p) {
-      if (k === 2) out.appendChild(el("h2", p ? "الختمة الثانية" : "الختمة الأولى"));
+      // بلا عنوان ظاهر في الختمة الواحدة، لكن العناوين h3 للأيام تحتاج h2 فوقها.
+      out.appendChild(k === 2 ? el("h2", p ? "الختمة الثانية" : "الختمة الأولى") : el("h2", "أيام الخطة", "vh"));
       var grid = el("div", "", "days");
       plan.forEach(function (day) {
         var card = el("section", "", "card day");

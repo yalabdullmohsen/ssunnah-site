@@ -22,7 +22,7 @@ var c=navigator.connection||{};var still=matchMedia('(prefers-reduced-motion:red
 if(still||!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var m=e.target;
 if(e.isIntersecting){m.preload='auto';var p=m.play();if(p&&p.catch)p.catch(function(){})}else m.pause()})},{threshold:.4});
-v.forEach(function(m){io.observe(m)})})();
+v.forEach(function(m){m.addEventListener('timeupdate',function f(){if(m.currentTime>0){m.classList.add('go');m.removeEventListener('timeupdate',f)}});io.observe(m)})})();
 
 (function(){var g=document.getElementById('get');if(!g||!/Android/i.test(navigator.userAgent))return;
 var n=document.createElement('p');n.className='plat';n.textContent='متاح حاليًا للآيفون والآيباد.';g.parentNode.insertBefore(n,g.nextSibling)})();
