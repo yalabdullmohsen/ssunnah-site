@@ -22,7 +22,7 @@
 
 ## جداول الختمة والورد
 
-`node scripts/build-tables.mjs` يكتب جداول `/ramadan/` و`/wird/` من منطق `assets/khatma.js` نفسه، و`--check` يفحصها. والورقة `assets/khatma-ramadan-29.pdf` من `node scripts/build-tables.mjs --print` ثم تحويلها إلى PDF بمقاس A4.
+`node scripts/build-tables.mjs` يكتب جداول `/ramadan/` و`/wird/` من منطق `assets/khatma.js` نفسه، ومواعيد `/hijri/` وملف `assets/hijri.ics` من `assets/hijri.js` (السنوات في `scripts/hijri-dates.mjs`)، و`--check` يفحصها. والورقة `assets/khatma-ramadan-29.pdf` من `node scripts/build-tables.mjs --print` ثم تحويلها إلى PDF بمقاس A4.
 
 ## فهرس القرآن
 

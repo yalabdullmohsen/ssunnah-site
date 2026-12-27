@@ -39,4 +39,19 @@ assert.equal(H.parseISO("2026-10-14").getTime(), at("2026-10-14").getTime());
 assert.equal(H.today(new Date(2026, 9, 14, 0, 5)).toISOString().slice(0, 10), "2026-10-14");
 assert.equal(H.today(new Date(2026, 9, 14, 23, 55)).toISOString().slice(0, 10), "2026-10-14");
 
+// المواعيد المكتوبة وملف التقويم
+const { FAQ, YEARS, dates, ics } = await import("./hijri-dates.mjs");
+const { existsSync, readFileSync } = await import("node:fs");
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), page = read("hijri/index.html");
+assert.deepEqual(dates().slice(0, 4).map((x) => x.at.toISOString().slice(0, 10)), ["2027-02-08", "2027-03-09", "2027-05-15", "2027-05-16"]);
+for (const x of dates()) assert.ok(page.includes(`data-d="${x.at.toISOString().slice(0, 10)}"`), x.name);
+for (const [q, a] of FAQ) assert.ok(page.includes(`<h3>${q}</h3><p>${a}</p>`), q);
+assert.ok(existsSync(new URL("../assets/hijri.ics", import.meta.url)));
+const lines = read("assets/hijri.ics").split("\r\n"), uids = lines.filter((l) => l.startsWith("UID:"));
+assert.equal(lines.join("\r\n"), ics());
+assert.ok(lines.every((l) => Buffer.byteLength(l) <= 75) && new Set(uids).size === uids.length);
+// 24 شهرًا، ومع بدايات محرم ورمضان وشوال ثلاثة مواعيد أخرى كل سنة
+assert.equal(uids.length, YEARS.length * 15);
+assert.deepEqual([-1, 0, 1, 2, 3, 11, 43, 103].map(H.remaining), ["مضى", "اليوم", "غدًا", "بعد يومين", "بعد 3 أيام", "بعد 11 يومًا", "بعد 43 يومًا", "بعد 103 أيام"]);
+
 console.log(`hijri: نجح (${days} يومًا ذهابًا وإيابًا)`);

@@ -59,9 +59,14 @@
   function today(now) { now = now || new Date(); return utc(now.getFullYear(), now.getMonth() + 1, now.getDate()); }
   function hijriText(h) { return h.d + " " + MONTHS[h.m - 1] + " " + h.y + " هـ"; }
   function gregText(d) { return d.getUTCDate() + " " + GMONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear() + " م"; }
+  function remaining(n) {
+    if (n < 0) return "مضى";
+    if (n < 3) return ["اليوم", "غدًا", "بعد يومين"][n];
+    return "بعد " + n + (n % 100 >= 3 && n % 100 <= 10 ? " أيام" : " يومًا");
+  }
   function weekday(d) { return WEEK[d.getUTCDay()]; }
 
-  root.Hijri = { MIN: MIN, MAX: MAX, MONTHS: MONTHS, WEEK: WEEK, utc: utc, add: add, supported: supported, toHijri: toHijri, toGregorian: toGregorian, monthDays: monthDays, parseISO: parseISO, today: today, hijriText: hijriText, gregText: gregText, weekday: weekday };
+  root.Hijri = { MIN: MIN, MAX: MAX, MONTHS: MONTHS, WEEK: WEEK, utc: utc, add: add, supported: supported, toHijri: toHijri, toGregorian: toGregorian, monthDays: monthDays, parseISO: parseISO, today: today, hijriText: hijriText, gregText: gregText, weekday: weekday, remaining: remaining };
 
   if (typeof document === "undefined") return;
   var $ = function (id) { return document.getElementById(id); };
@@ -79,6 +84,12 @@
   }
   showToday();
   setInterval(showToday, 60000);
+  // جدول المواعيد في الصفحة: كم بقي على كل موعد، بحساب اليوم على الجهاز.
+  Array.prototype.forEach.call(document.querySelectorAll("#dates tr[data-d]"), function (row) {
+    var left = Math.round((parseISO(row.getAttribute("data-d")) - today()) / DAY), small = document.createElement("small");
+    small.textContent = remaining(left);
+    row.lastElementChild.appendChild(small);
+  });
   if (!$("hijri-app")) return;
   $("hijri-app").hidden = false;
 
