@@ -15,3 +15,7 @@
 ## عدّاد الزيارات
 
 سطر Cloudflare Web Analytics في كل صفحة عامة، يضيفه `node scripts/analytics.mjs` (ومولّد المحتوى يضعه في صفحاته)، وفحصه `node scripts/analytics.mjs --check`. مستثنى من أدوات التضمين وصفحة الانقطاع وصفحات التحويل، ومن `/khatma/group/` و`/hifz-review/` لأن روابطهما تحمل بيانات بعد # وتَعِدان ألا تصل إلى أحد.
+
+## إبلاغ محركات البحث
+
+بعد كل دمج في `main` يرسل `.github/workflows/indexnow.yml` الصفحات المتغيّرة إلى IndexNow (Bing وYandex وNaver وSeznam وYep) بعد أن تصير الخريطة الجديدة حية. لإرسالها كلها شغّل سير العمل يدويًا. الإبلاغ لا يضمن الفهرسة، وجوجل لا يستعمل IndexNow.
