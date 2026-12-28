@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // فحص كل صفحات الموقع (المولّدة واليدوية) بلا بيانات التطبيق: العنوان والوصف وcanonical وog وJSON-LD وH1 والصور والروابط وخريطة الموقع ورابط المتجر، ونسب الأحكام في كل ملف منشور (scripts/grades.mjs).
-// الاستعمال: node scripts/check-seo.mjs
+// ومعها: لا شرطات في النص الظاهر، ولا صفحة أو قسم فارغ. وبـ--base=<مرجع git> لا يختفي عنوان كان في خريطة ذلك المرجع بلا صفحة أو تحويل.
+// الاستعمال: node scripts/check-seo.mjs [--base=origin/main]
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unsourced } from "./grades.mjs";
@@ -13,6 +15,7 @@ const map = [...readFileSync(join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>(
 const errors = [], titles = new Map(), descs = new Map(), indexable = new Set(), cache = new Map();
 const read = (f) => cache.get(f) ?? cache.set(f, readFileSync(f, "utf8")).get(f);
 const meta = (html, attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
+const MIN_TEXT = 400; // أقصر صفحة مفهرسة اليوم أطول من هذا الحد بفارق واسع، فما دونه صفحة لم تُملأ.
 let links = 0;
 
 for (const f of pages) {
@@ -37,6 +40,15 @@ for (const f of pages) {
   // خارج الفهرسة: التحويلات وصفحتا 404 والانقطاع وأدوات التضمين.
   if (/http-equiv="refresh"/.test(html) || /name="robots" content="[^"]*noindex/.test(html) || path === "/404.html" || path === "/offline.html") continue;
   indexable.add(BASE + path);
+  const body = bare.slice(bare.indexOf("<body")).replace(/<(style|svg)[\s\S]*?<\/\1>/g, "");
+  const text = body.replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ");
+  if ([...text.replace(/\s+/g, " ")].length < MIN_TEXT) err("صفحة شبه فارغة");
+  for (const [m] of body.matchAll(/<section\b[^>]*>\s*(?:<h2\b[^>]*>[^<]*<\/h2>)?\s*<\/section>/g)) err(`قسم فارغ ${m.slice(0, 80)}`);
+  // نصوص التفسير المنقولة في قصص الأنبياء تبقى بترقيم الكتاب.
+  if (!/^\/prophets\/./.test(path)) {
+    const seen = [...text.split("\n"), ...[...html.matchAll(/<title>(.*?)<\/title>|\b(?:content|alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2])];
+    for (const l of seen) if (/[\u0600-\u06FF]/.test(l) && /[—–]|\s-\s/.test(l)) err(`شرطة في نص ظاهر: ${l.trim().slice(0, 80)}`);
+  }
   const title = html.match(/<title>(.*?)<\/title>/)?.[1];
   const desc = meta(html, "name", "description");
   for (const [v, m, what] of [[title, titles, "title"], [desc, descs, "description"]]) {
@@ -67,6 +79,10 @@ for (const f of pages) {
 }
 for (const u of map) if (!indexable.has(u)) errors.push(`في الخريطة وليست صفحة مفهرسة: ${u}`);
 for (const u of indexable) if (!map.includes(u)) errors.push(`خارج الخريطة: ${u}`);
+
+const base = process.argv.find((a) => a.startsWith("--base="))?.slice(7);
+if (base) for (const [, u] of execFileSync("git", ["show", `${base}:sitemap.xml`], { cwd: ROOT, encoding: "utf8" }).matchAll(/<loc>https:\/\/ssunnah\.com(.*?)<\/loc>/g))
+  if (!existsSync(join(ROOT, u, "index.html"))) errors.push(`عنوان منشور اختفى بلا تحويل (أضفه إلى scripts/build-moved.mjs): ${u}`);
 
 // نسب الأحكام في كل ملف منشور، لا الصفحات وحدها.
 for (const f of readdirSync(ROOT, { recursive: true })) {
