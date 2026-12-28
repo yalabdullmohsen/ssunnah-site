@@ -91,10 +91,13 @@
     $("ramadan-left").textContent = ramadanText(r);
     $("ramadan-date").textContent = "أول رمضان " + r.y + " هـ: " + weekday(r.at) + " " + gregText(r.at);
   }
-  if ($("ramadan-left") && supported()) {
+  // صفحة التاريخ تشغّل هذا الملف قبل أقسامها اللاحقة حتى لا تدفعها الأداة بعد الرسم (CLS)، فما يخصها ينتظر تمام القراءة.
+  function parsed(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
+  parsed(function () {
+    if (!$("ramadan-left") || !supported()) return;
     showRamadan();
     setInterval(showRamadan, 60000);
-  }
+  });
   if (!$("hijri-today")) return;
   if (!supported()) {
     $("hijri-unsupported").hidden = false;
@@ -110,10 +113,12 @@
   showToday();
   setInterval(showToday, 60000);
   // جدول المواعيد في الصفحة: كم بقي على كل موعد، بحساب اليوم على الجهاز.
-  Array.prototype.forEach.call(document.querySelectorAll("#dates tr[data-d]"), function (row) {
-    var left = Math.round((parseISO(row.getAttribute("data-d")) - today()) / DAY), small = document.createElement("small");
-    small.textContent = remaining(left);
-    row.lastElementChild.appendChild(small);
+  parsed(function () {
+    Array.prototype.forEach.call(document.querySelectorAll("#dates tr[data-d]"), function (row) {
+      var left = Math.round((parseISO(row.getAttribute("data-d")) - today()) / DAY), small = document.createElement("small");
+      small.textContent = remaining(left);
+      row.lastElementChild.appendChild(small);
+    });
   });
   if (!$("hijri-app")) return;
   $("hijri-app").hidden = false;
