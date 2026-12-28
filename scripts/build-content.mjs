@@ -283,7 +283,7 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
     "@graph": [
       tool
         ? { "@type": "WebApplication", "@id": url, url, name: h1, description: desc, inLanguage: "ar", applicationCategory: "EducationalApplication", operatingSystem: "Any", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } }
-        : { "@type": "Article", headline: h1, description: desc, inLanguage: "ar", mainEntityOfPage: url, image: `${BASE}/assets/og.png`, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } },
+        : { "@type": "Article", headline: h1, description: desc, inLanguage: "ar", mainEntityOfPage: url, image: `${BASE}/assets/${kind.og ?? "og.png"}`, author: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` }, publisher: { "@type": "Organization", name: "سُنّة", url: `${BASE}/` } },
       { "@type": "BreadcrumbList", itemListElement: trail.map(([h, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: BASE + h })) },
     ],
   };
@@ -339,9 +339,13 @@ ${BEACON}
 
 const list = (items, tag = "ul") => `<${tag}>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>`;
 const block = (title, html) => (html ? `<section><h2>${esc(title)}</h2>${html}</section>\n` : "");
-const paras = (text) =>
-  text.split("\n").map((l) => l.trim()).filter(Boolean)
-    .map((l) => (/^[٠-٩]+\. /.test(l) && l.length < 100 ? `<h3>${esc(l)}</h3>` : `<p>${esc(l)}</p>`)).join("\n");
+const isHead = (l) => /^[٠-٩]+\. /.test(l) && l.length < 100;
+const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+// أرقام الأقسام بالترتيب لا من النص، فالمعرّف ثابت ما دام ترتيبها: #q1 للقصة.
+const paras = (text, id) => { let n = 0; return lines(text).map((l) => (isHead(l) ? `<h3${id ? ` id="${id}${++n}"` : ""}>${esc(l)}</h3>` : `<p>${esc(l)}</p>`)).join("\n"); };
+const heads = (text) => lines(text).filter(isHead).map((l) => l.replace(/^[٠-٩]+\. /, ""));
+/** عنوان القصة مضاف ومضاف إليه: «ذو الكفل» تُجر فتصير «ذي الكفل». */
+export const storyOf = (p) => `قصة ${p.title.replace(/^ذو /, "ذي ")}`;
 const links = (items, cls = "links") => `<ul class="${cls}">${items.map(([h, n, small]) => `<li><a href="${h}">${esc(n)}${small ? `<small>${esc(small)}</small>` : ""}</a></li>`).join("")}</ul>`;
 
 export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
@@ -375,7 +379,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
         `<p class="src">المصدر: ${esc(s.source)}</p>\n` +
         whereSection(s.number) + "\n" +
         block("أنبياء ذُكروا فيها", here.length ? links(here.map((k) => [`/prophets/${k}/`, prophetBy.get(k).title])) : "") +
-        block("آيات منها في قصص الأنبياء", cited.length ? links(cited.map(([p, r]) => [`/prophets/${p.meta.slug}/`, `قصة ${p.title}`, `الآيات: ${r}`])) : "") +
+        block("آيات منها في قصص الأنبياء", cited.length ? links(cited.map(([p, r]) => [`/prophets/${p.meta.slug}/`, storyOf(p), `الآيات: ${r}`])) : "") +
         block("أسئلة من آياتها", asked.length ? links(asked.map((q) => [`/quiz/#${q.id}`, q.question])) : "") +
         pager(prev && [sPath(prev), `سورة ${prev.name}`], next && [sPath(next), `سورة ${next.name}`]),
     });
@@ -397,20 +401,27 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
   chrono.forEach((p, i) => {
     const prev = chrono[i - 1], next = chrono[i + 1];
     const has = new Set(p.sections.map((s) => s.key));
+    const story = p.sections.filter((s) => s.key === "story" && s.sources?.length).flatMap((s) => heads(s.body));
+    const topics = story.map((h) => h.replace(/\s*\(ابن كثير\)$/, "")).filter((h) => !/^(ما (تُرك|لم يُجزم|نبّه)|من كلام|مدخل)/.test(h));
+    const intro = `${storyOf(p)} في القرآن الكريم مع المصادر: `;
+    const fits = topics.reduce((n, _, k) => ([...`${intro}${topics.slice(0, k + 1).join("، ")}.`].length <= 155 ? k + 1 : n), 0);
+    const surahsCited = [...new Set(p.evidences.filter((e) => e.type === "ayah" && surahBy.has(e.surah)).map((e) => e.surah))].sort((a, b) => a - b);
     const parts = ["intro", "identity", "story", "sunnah"]
       .filter((k) => !(k === "identity" && has.has("intro")))
       .flatMap((k) => p.sections.filter((s) => s.key === k && s.sources?.length))
-      .map((s) => block(LABEL[s.key], paras(s.body) +
+      .map((s) => block(LABEL[s.key], (s.key === "story" && story.length > 3
+        ? `<details><summary>أقسام القصة (${story.length})</summary>${links(story.map((h, k) => [`#q${k + 1}`, h]))}</details>\n` : "") + paras(s.body, s.key === "story" && story.length > 3 ? "q" : "") +
         `<details class="src"><summary>مصادر هذا القسم</summary>${list(s.sources.map((x) => [x.author, x.book, x.locator].filter(Boolean).join("، ")))}</details>`));
     const ayat = p.evidences.filter((e) => e.type === "ayah" && e.text)
       .map((e) => `<li><p class="ayah">﴿${esc(e.text)}﴾</p><small>سورة ${esc(sName(e.surah))}: ${e.from}${e.to > e.from ? `–${e.to}` : ""}</small></li>`).join("");
     add({
       path: rPath(p), tanzil: Boolean(ayat), section: rCrumb[0], deep: `prophets/${p.meta.slug}`, crumbs: [rCrumb],
-      title: titled(`قصة ${p.title}`),
-      desc: fit(155, `قصة ${p.title}: التعريف وأحداث القصة وآيات ذكره في القرآن الكريم، مع مصدر كل قسم.`, `قصة ${p.title} مع مصادرها.`),
-      h1: `قصة ${p.title}`, lead: "مع آيات القرآن الكريم ومصدر كل قسم.",
+      title: titled(`${storyOf(p)} في القرآن`),
+      desc: fits ? `${intro}${topics.slice(0, fits).join("، ")}.` : `${storyOf(p)} في القرآن الكريم مع مصدر كل قسم.`,
+      h1: storyOf(p), lead: "مع آيات القرآن الكريم ومصدر كل قسم.",
       body: parts.join("") +
         (ayat ? `<details class="verses"><summary>آيات الشاهد (${p.evidences.length})</summary><ul>${ayat}</ul></details>\n` : "") +
+        block("السور التي وردت فيها هذه الآيات", surahsCited.length ? links(surahsCited.map((n) => [sPath(surahBy.get(n)), `سورة ${sName(n)}`])) : "") +
         block("المصادر", list(p.sources.map((x) => [x.author, x.book, x.locator].filter(Boolean).join("، ")))) +
         pager(prev && [rPath(prev), prev.title], next && [rPath(next), next.title]),
     });
