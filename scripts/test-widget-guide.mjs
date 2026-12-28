@@ -13,7 +13,7 @@ assert.match(html, /href="#guide-steps"/);
 assert.match(html, /id="guide-steps"/);
 assert.match(html, /assets\/widget-guide\.css\?v=1/);
 assert.match(html, /src="..\/..\/assets\/widget-prayer\.webp" width="1092" height="510" alt="[^"]+"/);
-assert.equal((html.match(/href="https:\/\/apps.apple.com\/app\/id6791255718"/g)||[]).length,4);
+assert.equal((html.match(/href="https:\/\/apps.apple.com\/app\/id6791255718(\?[^"]*)?"/g)||[]).length,4);
 assert.match(html, /class="bar on guide-bar"/);
 assert.match(html, /support\.apple\.com\/ar-kw\/118610/);
 assert.match(css, /max-width:820px/);

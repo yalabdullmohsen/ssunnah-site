@@ -2,6 +2,7 @@
 // فهرس السور والأجزاء بصفحات مصحف المدينة: صفحة /quran/ وقسم «في أي جزء وصفحة» في صفحات السور.
 // الاستعمال: node scripts/build-mushaf.mjs، و--check للفحص، و--print يطبع ورقة A4 (تُحوَّل إلى assets/quran-index.pdf).
 import { readFileSync, writeFileSync } from "node:fs";
+import { stamp } from "./partner-link.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("..", import.meta.url), FILE = "quran/index.html", PAGES = 604;
@@ -73,7 +74,7 @@ export function render(shell) {
   return h.replace(' aria-current="page"', "");
 }
 export function buildMushaf(check = false) {
-  const out = new URL(FILE, root), next = render(readFileSync(new URL("quran/surah-stories/index.html", root), "utf8"));
+  const out = new URL(FILE, root), next = stamp(render(readFileSync(new URL("quran/surah-stories/index.html", root), "utf8")), FILE);
   let old = "";
   try { old = readFileSync(out, "utf8"); } catch { /* أول بناء */ }
   if (old !== next && !check) writeFileSync(out, next);
