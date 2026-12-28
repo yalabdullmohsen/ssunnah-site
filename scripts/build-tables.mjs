@@ -1,9 +1,10 @@
-// جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري وجدول المراجعة، محسوبة من منطق الأدوات نفسه (assets/khatma.js وhijri.js وhifz-review.js) حتى لا يختلف الجدول عنها.
+// جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري وجدول المراجعة والختمة الجماعية، محسوبة من منطق الأدوات نفسه (assets/khatma.js وhijri.js وhifz-review.js وkhatma-group.js) حتى لا يختلف الجدول عنها.
 // ويكتب ملف المواعيد assets/hijri.ics.
 // الاستعمال: node scripts/build-tables.mjs، و--check للفحص، و--print يطبع صفحة ورقة A4 (تُحوَّل إلى assets/khatma-ramadan-29.pdf).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FAQ as HIFZ_FAQ, block as hifzBlock } from "./hifz-examples.mjs";
+import { FAQ as GROUP_FAQ, block as groupBlock } from "./group-examples.mjs";
 import { FAQ as HIJRI_FAQ, block as hijriBlock, ics, countdown } from "./hijri-dates.mjs";
 await import("../assets/khatma.js");
 const K = globalThis.Khatma, PRAYERS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
@@ -31,6 +32,21 @@ export const FAQ = [
   ["تأخرت في ختمتي، فكيف أكملها؟", "اختر «إكمال ما بقي من ختمتي» في الحاسبة، واكتب الصفحات الباقية والأيام التي تريدها، فيظهر لك المقدار الجديد لكل يوم."],
   ["هل يتغير العدد من مصحف إلى آخر؟", "نعم إذا اختلف عدد صفحات الطبعة. الحساب هنا على مصحف المدينة، وعدد صفحاته 604."],
 ];
+const range = (n) => { const lo = Math.min(...n), hi = Math.max(...n); return lo === hi ? `${lo}` : `${lo} أو ${hi}`; };
+/** صفحات ما بعد الصلاة الواحدة في الخطة: أقلها وأكثرها. */
+const perPrayer = (khatmas, days) => range(K.plans(khatmas, days).flat().flatMap((d) => K.portions(d).map((p) => p.count)));
+const RAMADAN = [[1, 29], [1, 30], [2, 29], [2, 30]];
+const khatmas = `<h2>كم صفحة لختمة أو ختمتين في رمضان؟</h2>
+<div class="tw"><table class="plan"><caption>عدد الصفحات من مصحف المدينة بحسب عدد الختمات وأيام الشهر</caption>
+<thead><tr><th scope="col">الختمات</th><th scope="col">الأيام</th><th scope="col">صفحات اليوم</th><th scope="col">بعد كل صلاة</th></tr></thead>
+<tbody>${RAMADAN.map(([k, d]) => `<tr><th scope="row">${k === 1 ? "ختمة" : "ختمتان"}</th><td>${d}</td><td>${K.perDay(k, d)}</td><td>${perPrayer(k, d)}</td></tr>`).join("\n")}</tbody></table></div>`;
+const RAMADAN_FAQ = [
+  ["كم صفحة أقرأ بعد كل صلاة لأختم في رمضان؟", `${perPrayer(1, 29)} صفحات بعد كل صلاة، أي ${K.perDay(1, 29)} صفحة في اليوم من مصحف المدينة.`],
+  ["كيف أختم مرتين في رمضان؟", `اقرأ ${K.perDay(2, 30)} صفحة كل يوم إذا كان الشهر 30 يومًا، أي ${perPrayer(2, 30)} صفحات بعد كل صلاة. اختر «ختمتان» في أعلى الصفحة ليظهر لك ورد كل يوم.`],
+  ["هل يصلح جدول 29 يومًا إذا كان الشهر 30؟", "نعم، تختم به في اليوم 29. وإذا أردت أن تمتد القراءة إلى آخر الشهر فاستعمل جدول 30 يومًا."],
+  ["فاتني يوم، فكيف أكمل؟", "افتح حاسبة الورد اليومي واختر «إكمال ما بقي من ختمتي»، واكتب الصفحات الباقية والأيام الباقية، فيظهر لك المقدار الجديد."],
+];
+const qa = (faq) => faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("\n");
 const PDF = "/assets/khatma-ramadan-29.pdf";
 const BLOCKS = {
   "ramadan/index.html": `<section class="w read" aria-labelledby="plan-29"><h2 id="plan-29">جدول ختمة رمضان 1448 (2027) على الصلوات الخمس</h2>
@@ -42,22 +58,27 @@ ${table(29, "ختمة في 29 يومًا: صفحة التوقف بعد كل صل
 <p>وردك في اليوم ${perDay(30)} صفحة.</p>
 ${table(30, "ختمة في 30 يومًا: صفحة التوقف بعد كل صلاة")}
 </details>
-<p>تريد ختمتين أو مدة أقصر؟ غيّر الاختيارات في أعلى الصفحة، أو احسب <a href="/wird/">كم صفحة تقرأ يوميًا</a> بأي مدة.</p></section>`,
+<p>تريد ختمتين أو مدة أقصر؟ غيّر الاختيارات في أعلى الصفحة، أو احسب <a href="/wird/">كم صفحة تقرأ يوميًا</a> بأي مدة.</p>
+${khatmas}
+<h2>أسئلة عن ختمة رمضان</h2>
+${qa(RAMADAN_FAQ)}
+<p>للقراءة مع أهلك أو أصحابك: <a href="/khatma/group/">ختمة جماعية توزع الأجزاء برابط واحد</a>.</p></section>`,
   "wird/index.html": `<section class="w read" aria-labelledby="spans"><h2 id="spans">كم صفحة في اليوم لختم القرآن؟</h2>
 ${spans}
 <p>لختمة رمضان <a href="/ramadan/">جدول جاهز على الصلوات الخمس</a> بملف PDF للطباعة.</p>
 <h2>أسئلة عن الورد اليومي</h2>
-${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("\n")}</section>`,
+${qa(FAQ)}</section>`,
   "hijri/index.html": hijriBlock,
   "hifz-review/index.html": hifzBlock,
+  "khatma/group/index.html": groupBlock,
 };
 const ANCHOR = '<div class="w cards how">', ANCHORS = { "hijri/index.html": '<p>لعرض تاريخ اليوم في موقعك' };
 const faqLd = (faq) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) })}</script>`;
-// أنماط الجدول هنا لا في site.css لأن أربع صفحات فقط تستعملها.
+// أنماط الجدول هنا لا في site.css لأن خمس صفحات فقط تستعملها.
 const style = "<style>.tw{overflow-x:auto;margin-bottom:16px}.plan{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}.plan th,.plan td{border:1px solid var(--line);padding:8px 4px;overflow-wrap:normal}.plan thead th{background:var(--surface);color:var(--green)}@media(max-width:480px){.plan th,.plan td{font-size:.92rem}}</style>";
 const NOW = "<style>.now{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;line-height:1.5}.now:empty{display:none}@media print{.left{display:none}}</style>";
 const LEFT = `<section class="w read left" aria-labelledby="t-left">${countdown}</section>`;
-const HEADS = { "ramadan/index.html": `${style}\n${NOW}`, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}` };
+const HEADS = { "ramadan/index.html": `${style}\n${NOW}\n${faqLd(RAMADAN_FAQ)}`, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}`, "khatma/group/index.html": `${style}\n<style>@media print{.examples{display:none!important}}</style>\n${faqLd(GROUP_FAQ)}` };
 
 const between = (html, name, block, anchor) => {
   const wrapped = `<!--${name}:start-->\n${block}\n<!--${name}:end-->\n`, re = new RegExp(`<!--${name}:start-->[\\s\\S]*?<!--${name}:end-->\n`);
