@@ -120,7 +120,7 @@ ${items.map((x) => `<section class="qa" id="${x.id}"><h2>${x.name}</h2>${text(x)
 <tbody>${items.map((x) => `<tr><th scope="row"><a href="#${x.id}">${x.name}</a></th><td>${x.when}</td><td>${count(x)}</td></tr>`).join("\n")}</tbody></table></section>
 <section><h2>اقرأ أيضًا</h2><ul class="links">${Object.entries(LINKS).filter(([k]) => k !== slug).map(([k, [n, small]]) => `<li><a href="/adhkar/${k}/">${n}<small>${small}</small></a></li>`).join("")}<li><a href="/adhkar/fadl/">فضل الأذكار<small>أحاديث من الصحيحين برقمها</small></a></li><li><a href="/adhkar/">الأذكار في تطبيق سُنّة<small>الصباح والمساء والنوم، مع عدّاد</small></a></li></ul></section>
 <p class="src">هذه أذكار من الصحيحين، وفي كتب السنة غيرها. ${extra}أرقام الأحاديث بترقيم محمد فؤاد عبد الباقي. <a href="/sources/">مصادر المحتوى</a></p>
-<aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>
+<aside class="cta"><p>«الأذكار» في تطبيق سُنّة للآيفون والآيباد، مجانًا.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>
 </article>`;
 const STYLE = "<style>@font-face{font-family:Amiri;src:url(/assets/amiri-quran-text.woff2) format(\"woff2\");font-display:swap}.ayah{font-family:Amiri,serif;font-size:1.6rem;line-height:2.1;color:var(--ink)}.dhikr{font-size:1.3rem;line-height:2.2;color:var(--ink)}.plan{width:100%;border-collapse:collapse;text-align:center;margin-bottom:16px}.plan th,.plan td{border:1px solid var(--line);padding:8px 6px}.plan thead th{background:var(--surface);color:var(--green)}.plan tbody a{display:flex;min-height:44px;align-items:center;justify-content:center}</style>";
 

@@ -173,8 +173,20 @@ const pager = (prev, next) =>
     ? `<nav class="pager" aria-label="التنقل">${prev ? `<a rel="prev" href="${prev[0]}"><small>السابق</small>${esc(prev[1])}</a>` : "<span></span>"}${next ? `<a rel="next" href="${next[0]}"><small>التالي</small>${esc(next[1])}</a>` : ""}</nav>`
     : "";
 
+// دعوة التطبيق وصورة المعاينة حسب نوع الرابط المشارَك (deep).
+const KINDS = {
+  quran: { cta: "قصص السور مع المصحف", og: "og-stories.jpg", alt: "قصص السور" },
+  prophets: { cta: "قصص الأنبياء", og: "og-prophets.jpg", alt: "قصص الأنبياء" },
+  quiz: { cta: "لعبة «سؤال وجواب»", og: "og-quiz.jpg", alt: "اختبر معلوماتك" },
+  adhkar: { cta: "«الأذكار»" },
+};
+
 function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, tanzil, tool }) {
   const url = BASE + path;
+  const kind = KINDS[deep.split("/")[0]];
+  const og = kind.og
+    ? `<meta property="og:image" content="${BASE}/assets/${kind.og}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${kind.alt}">`
+    : `<meta property="og:image" content="${BASE}/assets/og.png">`;
   const trail = [["/", "سُنّة"], ...crumbs, [path, h1]];
   const ld = {
     "@context": "https://schema.org",
@@ -200,7 +212,7 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${BASE}/assets/og.png">
+${og}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1F5C46">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -223,7 +235,7 @@ ${T.symbol}
 </div></div></div>
 <article class="w read${wide ? " wide" : ""}">
 ${plain(body)}
-<aside class="cta"><p>تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
+<aside class="cta"><p>${kind.cta} في تطبيق سُنّة للآيفون والآيباد، مجانًا.</p><a class="btn" href="${APP}">نزّل من App Store</a></aside>
 </article>
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
