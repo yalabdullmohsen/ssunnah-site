@@ -43,3 +43,39 @@ export const badEvidences = (evidences, quran) =>
   evidences.filter((e) => e.type === "ayah" && e.text &&
     e.text !== Array.from({ length: e.to - e.from + 1 }, (_, i) => quran.verses.get(`${e.surah}:${e.from + i}`)).join(" "))
     .map((e) => `${e.surah}:${e.from}-${e.to}`);
+
+// حركات الآيات المقتبسة داخل التفسير: skeleton لا يرى الحركات، فمرّ عليه «تُوعَدُونَ» مكان ﴿تُوعِدُونَ﴾.
+const VOWEL = { "\u064E": "a", "\u064F": "u", "\u0650": "i", "\u064B": "A", "\u0657": "A", "\u08F0": "A", "\u064C": "U", "\u065E": "U", "\u08F1": "U", "\u064D": "I", "\u0656": "I", "\u08F2": "I" };
+const vowels = (w) => [...w.replace(/آ/g, "ا\u064E")].map((c) => VOWEL[c] ?? "").join("");
+const wordsOf = (t) => t.replace(/(^|\s)(و?يا|ها) (?=[\u0621-\u064A])/g, "$1$2").replace(/(^|\s)((?:و\u064E?)?يَا|هَا) (?=\S)/g, "$1$2").split(/\s+/).filter((w) => /[\u0621-\u064A]/.test(w));
+const key = (w) => word(w).replace(/ي+/g, "ي").replace(/و+/g, "و").replace(/ل+/g, "ل");
+
+export function verseWords(quran) {
+  const all = [], at = new Map();
+  for (const [ref, text] of quran.verses) {
+    const clean = ref.endsWith(":1") && !/^(1|9):/.test(ref) ? text.split(/\s+/).slice(4).join(" ") : text;
+    for (const w of wordsOf(clean)) { const k = key(w); (at.get(k) ?? at.set(k, []).get(k)).push(all.length); all.push({ ref, w, k, v: vowels(w) }); }
+  }
+  return { all, at };
+}
+/** الكلمات التي تخالف حركاتها المصحف في الاقتباسات بين { }. refs: آيات القسم، ويُقدَّم موضعها على غيره. */
+export function badVowels(text, qw, refs) {
+  const bad = [];
+  for (const [, inner] of text.matchAll(/\{([^{}]*)\}/g)) for (const part of inner.split(/\.\.+|…|\*/)) {
+    const ws = wordsOf(part);
+    if (!ws.length || !/[\u064E-\u0650]/.test(part)) continue;
+    const ks = ws.map(key);
+    let best = null, bestIn = null;
+    // الكلمة الأولى قد يُحذف منها حرف العطف
+    const starts = [[ks[0], 0], ["و" + ks[0], 1], ["ف" + ks[0], 1]].flatMap(([k, cut]) => (qw.at.get(k) ?? []).map((i) => [i, cut]));
+    for (const [i, cut] of starts) {
+      if (!ks.every((k, j) => j === 0 || qw.all[i + j]?.k === k)) continue;
+      const diff = ws.filter((w, j) => { const q = qw.all[i + j].v; return vowels(w) !== (j === 0 && cut ? q.slice(1) : q); }).map((w) => [w, qw.all[i + ws.indexOf(w)].w, qw.all[i].ref]);
+      if (!best || diff.length < best.length) best = diff;
+      if (refs?.has(qw.all[i].ref) && (!bestIn || diff.length < bestIn.length)) bestIn = diff;
+    }
+    const d = bestIn ?? best;
+    if (d?.length) bad.push({ part: part.trim(), diff: d });
+  }
+  return bad;
+}
