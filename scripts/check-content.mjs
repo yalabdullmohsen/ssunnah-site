@@ -4,7 +4,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 import { MAQASID } from "./surah-maqasid.mjs";
-import { fixed, ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, plain, FADL, FADL_HELD } from "./build-content.mjs";
+import { fixed, ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, plain, FADL, FADL_HELD, fadlFinal } from "./build-content.mjs";
 
 if (!process.argv[2]) { console.error("الاستعمال: node scripts/check-content.mjs <مجلد Data>"); process.exit(2); }
 const data = load(process.argv[2]);
@@ -65,7 +65,7 @@ for (const x of fadlRaw.items) {
   if (!letters(t).includes(letters(x.fadl))) errors.push(`الفضل ليس من لفظ الحديث ${x.id}`);
   if (x.grade !== "صحيح" || !/^صحيح (البخاري|مسلم) \(\d+\)$/.test(x.source) || !x.source.endsWith(`(${Math.trunc(h.a ?? h.n)})`)) errors.push(`عزو أو درجة ${x.id}`);
   const part = fadlHtml.match(new RegExp(`<section class="qa" id="${x.id}">[\\s\\S]*?</section>`))?.[0] ?? "";
-  for (const v of [`<h2>${esc(x.dhikr)}</h2>`, `<p>${esc(fadlRaw.prefix)}«${esc(fixed(x.source, x.fadl))}»</p>`, `${esc(x.source)} · الدرجة: ${esc(x.grade)}`]) { strings++; if (!part.includes(v)) errors.push(`نص غير مطابق ${FADL} ${x.id}`); }
+  for (const v of [`<h2>${esc(x.dhikr)}</h2>`, `<p>${esc(fadlRaw.prefix)}«${esc(fadlFinal({ ...x, fadl: fixed(x.source, x.fadl) }).fadl)}»</p>`, `${esc(x.source)} · الدرجة: ${esc(x.grade)}`]) { strings++; if (!part.includes(v)) errors.push(`نص غير مطابق ${FADL} ${x.id}`); }
 }
 
 // روابط الأسئلة من صفحات السور تصل إلى سؤال موجود.
