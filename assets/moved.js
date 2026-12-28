@@ -1,12 +1,12 @@
 // صفحة 404: يعرض للرابط القديم أقرب قسم حالي، بلا تحويل تلقائي ولا إرسال. الجدول يفحصه scripts/test-moved.mjs.
 var Moved = (function () {
   var SECTIONS = [
-    [["/lessons/", "/annual-courses", "/occasions-lessons", "/sheikhs"], "/lessons/", "دليل الدروس"],
-    [["/quran/people", "/prophets/tree", "/prophets/isa", "/stories"], "/prophets/", "قصص الأنبياء"],
+    [["/lessons/", "/annual-courses", "/sheikhs"], "/lessons/", "دليل الدروس"],
+    [["/quran/people", "/prophets/tree", "/stories"], "/prophets/", "قصص الأنبياء"],
     [["/quran/", "/quran-hub", "/tafsir", "/mutashabihat"], "/quran/surah-stories/", "قصص السور"],
-    [["/daily-wird"], "/wird/", "حاسبة الورد اليومي"],
     [["/adhkar/", "/duas"], "/adhkar/", "صفحة الأذكار"],
-    [["/hadith/", "/arbaeen-nawawi"], "/hadith/", "صفحة الحديث"],
+    [["/hadith/"], "/hadith/", "صفحة الحديث"],
+    [["/sawm"], "/ramadan/", "خطة ختمة رمضان"],
     [["/competitions"], "/quiz/", "اختبر معلوماتك"],
     [["/contact"], "https://yalabdullmohsen.github.io/sunnah-legal/support.html", "الدعم"]
   ];
