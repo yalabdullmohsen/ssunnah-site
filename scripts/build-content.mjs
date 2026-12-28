@@ -380,7 +380,7 @@ ${plain(body)}
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
-<div class="bar" id="bar"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
+<div class="bar" id="bar" role="region" aria-label="تنزيل التطبيق"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
 ${BEACON}
 </body>
 </html>
