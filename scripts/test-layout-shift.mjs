@@ -22,4 +22,5 @@ assert.ok(end > 0, "quiz: علامة نهاية التحدي موجودة");
 assert.match(quiz.slice(end), /^<!--challenge:end-->\s*<script src="\/assets\/quiz-challenge\.js"><\/script>/, "quiz: السكربت متزامن بعد التحدي مباشرة");
 const hifz = readFileSync(new URL("../hifz-review/index.html", import.meta.url), "utf8");
 assert.ok(hifz.indexOf("hifz-review.js") < hifz.indexOf('<aside class="cta">'), "hifz-review: السكربت قبل بطاقة التطبيق");
+assert.match(readFileSync(new URL("../assets/site.css", import.meta.url), "utf8"), /max-width:899px\)\{html\{scroll-padding-bottom:/, "الشريط المثبت لا يغطي العنصر المركَّز");
 console.log("layout-shift: ok");
