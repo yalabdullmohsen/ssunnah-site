@@ -46,9 +46,17 @@ for (const f of pages) {
   }
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
   if (canonical !== BASE + path) err(`canonical ${canonical ?? "مفقود"}`);
-  // الموقع بلغة واحدة: hreflang غير مطلوب، وإن وُجد فليشر إلى الصفحة نفسها.
-  for (const [, u] of html.matchAll(/hreflang="[^"]*" href="([^"]*)"/g)) if (u !== BASE + path) err(`hreflang ${u}`);
-  if (!/<html lang="ar" dir="rtl"/.test(html)) err("lang/dir");
+  // المركز الإعلامي هو الزوج المترجم الوحيد؛ تبقى القاعدة القديمة لكل الصفحات الأخرى.
+  const press = path === "/press/" || path === "/press/en/";
+  const alts = [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)];
+  if (press) {
+    const expected = { ar: BASE + "/press/", en: BASE + "/press/en/", "x-default": BASE + "/press/" };
+    if (alts.length !== 3 || new Set(alts.map(a => a[1])).size !== 3 || alts.some(a => expected[a[1]] !== a[2])) err("press hreflang pair");
+  } else {
+    for (const [, u] of html.matchAll(/hreflang="[^"]*" href="([^"]*)"/g)) if (u !== BASE + path) err(`hreflang ${u}`);
+  }
+  const locale = path === "/press/en/" ? '<html lang="en" dir="ltr"' : '<html lang="ar" dir="rtl"';
+  if (!html.includes(locale)) err("lang/dir");
   const h1 = bare.match(/<h1[\s>]/g)?.length ?? 0;
   if (h1 !== 1) err(`عدد H1 = ${h1}`);
   for (const p of ["og:title", "og:description", "og:image", "og:url"]) if (!meta(html, "property", p)) err(`بلا ${p}`);
