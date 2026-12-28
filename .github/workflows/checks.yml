@@ -1,0 +1,26 @@
+name: فحوص الموقع
+# قبل كل دمج: اختبارات الأدوات، ومطابقة الصفحات للمولّدات، وفحص الروابط والعناوين والنصوص. لا يحتاج أسرارًا ولا حزمًا.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-all.mjs --base="$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

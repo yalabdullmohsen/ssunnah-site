@@ -2,10 +2,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SURAHS } from "./build-mushaf.mjs";
+import { LESSONS_HELD } from "./build-content.mjs";
 import { MAQASID, TEMPLATED_THEMES, maqsudDesc, maqsudSection, patchPage } from "./surah-maqasid.mjs";
 const read = (n) => readFileSync(new URL(`../quran/surah-stories/${n}/index.html`, import.meta.url), "utf8");
 assert.equal(Object.keys(MAQASID).length, 101);
 assert.equal(new Set(Object.values(MAQASID).map((x) => x.text)).size, 101);
+// ما حُذف من الدروس لا يعود إلى الصفحة.
+for (const [n, held] of Object.entries(LESSONS_HELD)) for (const l of held) assert.ok(!read(n).includes(l), `درس محذوف عاد إلى سورة ${n}: ${l}`);
 const themes = new Map(), descs = new Map();
 SURAHS.forEach(([name], i) => {
   const n = i + 1, html = read(n), desc = html.match(/<meta name="description" content="(.*?)">/)[1];
