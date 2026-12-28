@@ -142,6 +142,11 @@
   if (fits(qk, qd) && qd === Math.floor(qd)) { kEl.value = String(qk); dEl.value = String(qd); }
   var now = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
   form.elements.s.value = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+  // يوم البداية: أول رمضان القادم بتقويم أم القرى (hijri.js)، ويبقى اليوم إن كنا في رمضان أو تعذّر الحساب.
+  if (root.Hijri && root.Hijri.supported()) {
+    var ramadan = root.Hijri.nextRamadan(root.Hijri.today());
+    if (!ramadan.day) form.elements.s.value = ramadan.at.toISOString().slice(0, 10);
+  }
   form.hidden = false;
   form.addEventListener("input", update);
   form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
