@@ -92,7 +92,7 @@ const challengeHtml = (qs) => `<style>#challenge{margin-bottom:24px}#challenge .
 ${qs.map((q, i) => `<div data-q="${q.correct}"><h3 tabindex="-1">السؤال ${i + 1} من ${qs.length}</h3><p class="ayah">${esc(q.stem)} …</p>${q.options.map((o) => `<button type="button" class="opt" data-o>${esc(o)}</button>`).join("")}<div data-fb role="status" hidden><p data-v></p><p class="src">المرجع: ${esc(q.ref)}</p><button type="button" class="btn" data-next>${i + 1 < qs.length ? "السؤال التالي" : "النتيجة"}</button></div></div>`).join("\n")}
 <div data-end hidden><h3 tabindex="-1">انتهى التحدي</h3><p data-s></p><p class="src">النتيجة في هذه الصفحة فقط، ولا تنتقل إلى التطبيق.</p><button type="button" class="btn" data-again>أعد التحدي</button> <a href="/game/">أسئلة أكثر في لعبة سُنّة</a></div>
 </section><!--challenge:end-->
-<script defer src="/assets/quiz-challenge.js"></script>
+<script src="/assets/quiz-challenge.js"></script>
 `;
 
 // تصحيحات بالحرف لنصوص سُجّل خطؤها لبيانات التطبيق. يُحذف السطر حين تصل البيانات مصححة، وغيابُ النص القديم لا يضر.

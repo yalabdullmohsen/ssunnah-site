@@ -92,12 +92,12 @@
     $("ramadan-date").textContent = "أول رمضان " + r.y + " هـ: " + weekday(r.at) + " " + gregText(r.at);
   }
   // صفحة التاريخ تشغّل هذا الملف قبل أقسامها اللاحقة حتى لا تدفعها الأداة بعد الرسم (CLS)، فما يخصها ينتظر تمام القراءة.
-  function parsed(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
+  function parsed(fn, id) { if (document.readyState === "loading" && !(id && $(id))) document.addEventListener("DOMContentLoaded", fn); else fn(); }
   parsed(function () {
     if (!$("ramadan-left") || !supported()) return;
     showRamadan();
     setInterval(showRamadan, 60000);
-  });
+  }, "ramadan-date");
   if (!$("hijri-today")) return;
   if (!supported()) {
     $("hijri-unsupported").hidden = false;
