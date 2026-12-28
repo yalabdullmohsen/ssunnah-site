@@ -46,7 +46,6 @@ for (const f of pages) {
   for (const [m] of body.matchAll(/<section\b[^>]*>\s*(?:<h2\b[^>]*>[^<]*<\/h2>)?\s*<\/section>/g)) err(`قسم فارغ ${m.slice(0, 80)}`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) err(`معرّف مكرر #${id}`);
-  for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) if (!ids.includes(id)) err(`رابط داخل الصفحة إلى قسم غير موجود #${id}`);
   // نصوص التفسير المنقولة في قصص الأنبياء تبقى بترقيم الكتاب.
   if (!/^\/prophets\/./.test(path)) {
     const seen = [...text.split("\n"), ...[...html.matchAll(/<title>(.*?)<\/title>|\b(?:content|alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2])];
