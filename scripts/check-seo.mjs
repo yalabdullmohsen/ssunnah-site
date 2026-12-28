@@ -1,9 +1,6 @@
 #!/usr/bin/env node
 // فحص كل صفحات الموقع (المولّدة واليدوية) بلا بيانات التطبيق: العنوان والوصف وcanonical وog وJSON-LD وH1 والصور والروابط وخريطة الموقع ورابط المتجر، ونسب الأحكام في كل ملف منشور (scripts/grades.mjs).
 // ومعها: لا شرطات في النص الظاهر، ولا صفحة أو قسم فارغ. وبـ--base=<مرجع git> لا يختفي عنوان كان في خريطة ذلك المرجع بلا صفحة أو تحويل.
-  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-  for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) err(`معرّف مكرر #${id}`);
-  for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) if (!ids.includes(id)) err(`رابط داخل الصفحة إلى قسم غير موجود #${id}`);
 // الاستعمال: node scripts/check-seo.mjs [--base=origin/main]
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -47,6 +44,9 @@ for (const f of pages) {
   const text = body.replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ");
   if ([...text.replace(/\s+/g, " ")].length < MIN_TEXT) err("صفحة شبه فارغة");
   for (const [m] of body.matchAll(/<section\b[^>]*>\s*(?:<h2\b[^>]*>[^<]*<\/h2>)?\s*<\/section>/g)) err(`قسم فارغ ${m.slice(0, 80)}`);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) err(`معرّف مكرر #${id}`);
+  for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) if (!ids.includes(id)) err(`رابط داخل الصفحة إلى قسم غير موجود #${id}`);
   // نصوص التفسير المنقولة في قصص الأنبياء تبقى بترقيم الكتاب.
   if (!/^\/prophets\/./.test(path)) {
     const seen = [...text.split("\n"), ...[...html.matchAll(/<title>(.*?)<\/title>|\b(?:content|alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2])];
