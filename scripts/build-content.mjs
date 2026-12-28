@@ -360,6 +360,7 @@ ${og}
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/cairo-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=17">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
