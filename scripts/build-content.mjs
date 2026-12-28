@@ -97,8 +97,23 @@ const SOME = ["مواضع ذكره في القرآن", "من مواضع ذكره
 export const FIXES = {
   // الآية «وإلى مدين أخاهم شعيبًا»؛ و«أخيهم» وصف له لا اسم لقومه.
   shuayb: [["شعيب عليه السلام نبي مدين، أرسله الله إلى «أخيهم» (الأعراف ٨٥)، يدعوهم", "شعيب عليه السلام نبي مدين، أرسله الله إلى قومه، قال تعالى: ﴿وَإِلَىٰ مَدْيَنَ أَخَاهُمْ شُعَيْبًا﴾ (الأعراف ٨٥)، يدعوهم"]],
+  // الضمير في الصافات ٧٧ لنوح: «ذريته هم الباقين»، لا ذرية من حُمل معه.
+  nuh: [SOME,
+    ["فصارت ذرية من حمل معه هي الباقية (الصافات ٧٧)", "وجعل ذريته هم الباقين، قال تعالى: ﴿وَجَعَلْنَا ذُرِّيَّتَهُ هُمُ الْبَاقِينَ﴾ (الصافات ٧٧)"],
+    ["سورة الصافات، الآيات 75 إلى 76", "سورة الصافات، الآيات 75 إلى 77"]],
   // القائمة في هذه الصفحات لا تستوعب كل المواضع.
-  ...Object.fromEntries(["dawud", "harun", "hud", "ibrahim", "ismail", "lut", "musa", "nuh", "salih", "yaqub"].map((k) => [k, [SOME]])),
+  ...Object.fromEntries(["dawud", "harun", "hud", "ibrahim", "ismail", "lut", "musa", "salih", "yaqub"].map((k) => [k, [SOME]])),
+  // ترقيم عبد الباقي: حديث الاستخارة 1162 (فتح الباري 3/48، والطبعة السلطانية)، و1166 حديث آخر.
+  "seed-qa-258": [["صحيح البخاري: 1166", "صحيح البخاري: 1162"]],
+  // سقط نص الآية من الجواب.
+  "seed-qa-255": [["قوله تعالى: (النساء: 46).", "قوله تعالى: ﴿مِّنَ الَّذِينَ هَادُوا يُحَرِّفُونَ الْكَلِمَ عَن مَّوَاضِعِهِ﴾ (النساء: 46)."]],
+  // الجمهور على جواز الشرب قائمًا (فتح الباري 10/82 عن المازري)؛ ولفظ مسلم 2734 «أو يشرب».
+  "seed-qa-479": [
+    ["ويُكره الشرب قائماً عند جمهور العلماء.", "والأولى الشرب قاعدًا لثبوت النهي عن الشرب قائمًا، وجمهور العلماء على جوازه."],
+    ["فيحمده عليها، ويشرب الشربة", "فيحمده عليها، أو يشرب الشربة"],
+    ["مسلم 2734، أبو داود 3763", "مسلم 2734، فتح الباري 10/82، أبو داود 3763"]],
+  // لفظ الترمذي 1899، وقد قال عن الموقوف: وهذا أصح.
+  "seed-qa-520": [["وقال ﷺ: «رضا الله في رضا الوالد». رواه الترمذي (1899) وصححه الألباني.", "وروى الترمذي (1899) عن عبد الله بن عمرو رضي الله عنهما عن النبي ﷺ: «رضى الرب في رضى الوالد، وسخط الرب في سخط الوالد»، وصححه الألباني، ورجّح الترمذي أنه من كلام عبد الله بن عمرو."]],
   // صحيح مسلم 2137: باء الجر مكسورة في الطبعتين التركية وعبد الباقي، والفتح خطأ في النسخة الرقمية.
   "صحيح مسلم (2137)": [["بَأَيِّهِنَّ", "بِأَيِّهِنَّ"]],
 };
@@ -147,6 +162,7 @@ export function load(dir) {
   const prophets = [], held = [];
   for (const p of j("sirah/prophets-knowledge.json").filter((p) => p.review_status === "verified" && p.sources?.length)) {
     for (const s of p.sections) s.body = dedupe(tidy(fixed(p.meta.slug, s.body)));
+    for (const s of p.sources) s.locator = fixed(p.meta.slug, s.locator);
     const bad = [...badEvidences(p.evidences, quran), ...p.sections.flatMap((s) => badQuotes(s.body, quran))];
     if (bad.length) held.push({ slug: p.meta.slug, title: p.title, bad }); else prophets.push(p);
   }
@@ -159,9 +175,12 @@ export function load(dir) {
   const bySection = new Map();
   for (const q of pool) (bySection.get(q.section) || bySection.set(q.section, []).get(q.section)).push(q);
   const order = [...bySection.keys()].sort((a, b) => ((QUIZ_SECTIONS.indexOf(a) + 1 || 99) - (QUIZ_SECTIONS.indexOf(b) + 1 || 99)) || (a < b ? -1 : 1));
-  const quiz = [];
+  // الأسئلة المنشورة تبقى ما دامت سليمة في البيانات، ويُكمَل النقص فقط؛ وإلا بدّل كل توليد أسئلة الصفحة.
+  const published = [...readFileSync(join(ROOT, "quiz/index.html"), "utf8").matchAll(/class="qa" id="(seed-qa-\d+)"/g)].map((m) => m[1]);
+  const quiz = published.map((id) => pool.find((q) => q.id === id)).filter(Boolean);
   for (let i = 0; quiz.length < QUIZ_COUNT && i < pool.length; i++)
-    for (const s of order) if (quiz.length < QUIZ_COUNT && bySection.get(s)[i]) quiz.push(bySection.get(s)[i]);
+    for (const s of order) { const q = bySection.get(s)[i]; if (quiz.length < QUIZ_COUNT && q && !quiz.includes(q)) quiz.push(q); }
+  for (const q of quiz) for (const k of ["answer", "explanation", "reference"]) q[k] = fixed(q.id, q[k]);
   quiz.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
   // فضل الأذكار: كل عنصر مع نص حديثه كاملًا من الصحيحين برقمه.
   const fadl = j("adhkar/adhkar-fadl.json");
@@ -184,7 +203,7 @@ export const surahEvidences = (prophets, n) =>
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** نصوص البيانات تُعرض بلا شرطات: «— رواه مسلم» تصير «، رواه مسلم»، و«١٨–١٩» تصير «١٨ إلى ١٩». */
-export const plain = (s) => String(s).replace(/\s+[—–]\s+/g, "، ").replace(/([0-9٠-٩])–(?=[0-9٠-٩])/g, "$1 إلى ");
+export const plain = (s) => String(s).replace(/\s+[—–]\s+/g, "، ").replace(/([0-9٠-٩])–(?=[0-9٠-٩])/g, "$1 إلى ").replace(/(?<![-\w/])(\d{1,3})-(?=\d{1,3}(?![-\w]))/g, "$1 إلى ");
 const fit = (max, ...options) => options.find((o) => [...o].length <= max) ?? options.at(-1);
 const titled = (t) => fit(60, `${t} | سُنّة`, t);
 
@@ -197,11 +216,11 @@ let T;
 const TANZIL = `<p class="w tanzil">نص الآيات من <a href="https://tanzil.net">مشروع تنزيل (Tanzil.net)</a> برخصة CC BY 3.0، منقول دون تغيير.</p>`;
 
 const KIND = { "مكة المكرمة": "مكية", "المدينة المنورة": "مدنية" };
-const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"]];
+const SECTIONS = [["/quran/surah-stories/", "قصص السور"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "اختبر معلوماتك"], ["/adhkar/sabah-masa/", "أذكار الصباح والمساء"], ["/adhkar/nawm/", "أذكار النوم"], ["/adhkar/baad-salah/", "أذكار بعد الصلاة"]];
 // صفحة تُربط من فهارس المحتوى المولّدة ومن صفحة الأذكار، لا من بقية الصفحات اليدوية.
 export const FADL = "/adhkar/fadl/";
 export const FADL_HELD = new Set(["bukhari.json:6407"]);
-const HUB_SECTIONS = [...SECTIONS, ["/adhkar/sabah-masa/", "أذكار الصباح والمساء"], ["/adhkar/nawm/", "أذكار النوم"], ["/adhkar/baad-salah/", "أذكار بعد الصلاة"], [FADL, "فضل الأذكار"]];
+const HUB_SECTIONS = [...SECTIONS, [FADL, "فضل الأذكار"]];
 const sectionNav = (current, items = SECTIONS) =>
   `<nav class="w more" aria-labelledby="content-sections"><h2 id="content-sections">اقرأ في الموقع</h2><ul>${items.map(([h, n]) => `<li><a href="${h}"${h === current ? ' aria-current="page"' : ""}>${n}</a></li>`).join("")}</ul></nav>`;
 
