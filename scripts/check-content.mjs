@@ -2,7 +2,8 @@
 // فحص الصفحات المولّدة. الاستعمال: node scripts/check-content.mjs <مجلد app/ios/Data>
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
+import { loadQuran, badQuotes, badEvidences, verseWords, badVowels } from "./verse-match.mjs";
+import { VOWELS_OK } from "./tafsir-fixes.mjs";
 import { MAQASID } from "./surah-maqasid.mjs";
 import { fixed, ROOT, BASE, load, render, lessonsOf, redirects, quizDefect, esc, plain, FADL, FADL_HELD, fadlFinal } from "./build-content.mjs";
 
@@ -49,6 +50,14 @@ for (const s of data.surahs) has(`/quran/surah-stories/${s.number}/`, [s.namingR
 for (const p of data.prophets) {
   const sec = p.sections.filter((s) => s.sources?.length && !(s.key === "identity" && p.sections.some((x) => x.key === "intro")));
   has(`/prophets/${p.meta.slug}/`, [...sec.flatMap((s) => s.body.split("\n").map((l) => l.trim())), ...p.evidences.map((e) => e.text), ...[...p.sources, ...sec.flatMap((s) => s.sources)].flatMap((x) => [x.author, x.book, x.locator])]);
+}
+// حركات الآيات داخل التفسير كما في المصحف، ويُقدَّم موضعها في آيات القسم.
+const bare = (t) => t.replace(/[^\u0621-\u064A ]/g, "").trim();
+const vw = verseWords(loadQuran(process.argv[2]));
+for (const p of data.prophets) for (const s of p.sections) {
+  const refs = new Set((s.sources ?? []).flatMap((x) => { const m = x.locator?.match(/سورة رقم (\d+)، الآيات (\d+)(?: إلى (\d+))?/); return m ? Array.from({ length: +(m[3] ?? m[2]) - m[2] + 1 }, (_, i) => `${m[1]}:${+m[2] + i}`) : []; }));
+  for (const b of badVowels(s.body, vw, refs)) if (!(VOWELS_OK[p.meta.slug] ?? []).some((x) => bare(x) === bare(b.part)))
+    errors.push(`حركات تخالف المصحف /prophets/${p.meta.slug}/: ${b.diff.map(([a, q, r]) => `${a} والصواب ${q} (${r})`).join("، ")}`);
 }
 for (const q of data.quiz) has("/quiz/", [q.question, q.answer, q.explanation, q.reference]);
 

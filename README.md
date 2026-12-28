@@ -6,7 +6,7 @@
 
 ## الفحوص قبل الدمج
 
-`node scripts/check-all.mjs --base=origin/main` يشغّل كل الاختبارات وفحوص المولّدات و`check-seo.mjs` (روابط مكسورة، صفحات وأقسام فارغة، شرطات في النص الظاهر، عنوان منشور اختفى بلا تحويل). ويشغّله `.github/workflows/checks.yml` لكل طلب دمج. وفحص مطابقة المحتوى لبيانات التطبيق يحتاج مجلد البيانات: `node scripts/check-content.mjs <مجلد app/ios/Data>`.
+`node scripts/check-all.mjs --base=origin/main` يشغّل كل الاختبارات وفحوص المولّدات و`check-seo.mjs` (روابط مكسورة، صفحات وأقسام فارغة، شرطات في النص الظاهر، عنوان منشور اختفى بلا تحويل). ومنها `check-verses.mjs`: كل آية مقتبسة تطابق المصحف حروفًا وحركات. ويشغّله `.github/workflows/checks.yml` لكل طلب دمج. وفحص مطابقة المحتوى لبيانات التطبيق يحتاج مجلد البيانات: `node scripts/check-content.mjs <مجلد app/ios/Data>`.
 
 نص خاطئ في بيانات التطبيق يُصحح في `FIXES` أو يُحجب في `LESSONS_HELD` بـ`scripts/build-content.mjs`، لا في الصفحة وحدها، حتى لا يعيده التوليد.
 

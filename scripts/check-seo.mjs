@@ -46,11 +46,8 @@ for (const f of pages) {
   for (const [m] of body.matchAll(/<section\b[^>]*>\s*(?:<h2\b[^>]*>[^<]*<\/h2>)?\s*<\/section>/g)) err(`قسم فارغ ${m.slice(0, 80)}`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) err(`معرّف مكرر #${id}`);
-  // نصوص التفسير المنقولة في قصص الأنبياء تبقى بترقيم الكتاب.
-  if (!/^\/prophets\/./.test(path)) {
-    const seen = [...text.split("\n"), ...[...html.matchAll(/<title>(.*?)<\/title>|\b(?:content|alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2])];
-    for (const l of seen) if (/[\u0600-\u06FF]/.test(l) && /[—–]|\s-\s/.test(l)) err(`شرطة في نص ظاهر: ${l.trim().slice(0, 80)}`);
-  }
+  const seen = [...text.split("\n"), ...[...html.matchAll(/<title>(.*?)<\/title>|\b(?:content|alt|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1] ?? m[2])];
+  for (const l of seen) if (/[\u0600-\u06FF]/.test(l) && /[—–]|\s-|-\s/.test(l)) err(`شرطة في نص ظاهر: ${l.trim().slice(0, 80)}`);
   const title = html.match(/<title>(.*?)<\/title>/)?.[1];
   const desc = meta(html, "name", "description");
   for (const [v, m, what] of [[title, titles, "title"], [desc, descs, "description"]]) {

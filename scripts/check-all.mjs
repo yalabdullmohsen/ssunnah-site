@@ -11,6 +11,7 @@ const builders = ["build-adhkar", "build-discovery", "build-moved", "build-musha
 const jobs = [
   ...readdirSync(DIR).filter((f) => /^test-.*\.mjs$/.test(f)).sort().map((f) => [f]),
   ...builders.map((b) => [`${b}.mjs`, "--check"]),
+  ["check-verses.mjs"],
   ["check-seo.mjs", ...args],
 ];
 let failed = 0;
