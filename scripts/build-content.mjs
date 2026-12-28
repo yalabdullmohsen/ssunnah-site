@@ -11,6 +11,7 @@ import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
 import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
 import { buildAdhkar } from "./build-adhkar.mjs";
+import { ungraded } from "./grades.mjs";
 import { MAQASID, maqsudDesc, maqsudSection } from "./surah-maqasid.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -139,6 +140,8 @@ export function load(dir) {
   const surahs = j("quran/surah-stories.json").filter((s) => s.source && s.namingReason);
   const quran = loadQuran(dir);
   const names = surahs.map((s) => s.name);
+  for (const s of surahs) for (const k of ["namingReason", "virtues", "mainThemes", "mainStories", "lessons"])
+    s[k] = Array.isArray(s[k]) ? s[k].map(ungraded).filter(Boolean) : s[k] && ungraded(s[k]);
   // الشخصيات لا تُنشر (نصوصها مبتورة وبلا مصدر)؛ تُقرأ للربط بين السورة والنبي وللتحويلات.
   const people = j("quran/people.json").filter((p) => p.category === "prophet" && p.occurrences?.length).map((p) => ({ ...p, prophetSlug: p.slug }));
   const prophets = [], held = [];

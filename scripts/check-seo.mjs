@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// فحص كل صفحات الموقع (المولّدة واليدوية) بلا بيانات التطبيق: العنوان والوصف وcanonical وog وJSON-LD وH1 والصور والروابط وخريطة الموقع ورابط المتجر.
+// فحص كل صفحات الموقع (المولّدة واليدوية) بلا بيانات التطبيق: العنوان والوصف وcanonical وog وJSON-LD وH1 والصور والروابط وخريطة الموقع ورابط المتجر، ونسب الأحكام في كل ملف منشور (scripts/grades.mjs).
 // الاستعمال: node scripts/check-seo.mjs
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { unsourced } from "./grades.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BASE = "https://ssunnah.com";
@@ -58,6 +59,12 @@ for (const f of pages) {
 }
 for (const u of map) if (!indexable.has(u)) errors.push(`في الخريطة وليست صفحة مفهرسة: ${u}`);
 for (const u of indexable) if (!map.includes(u)) errors.push(`خارج الخريطة: ${u}`);
+
+// نسب الأحكام في كل ملف منشور، لا الصفحات وحدها.
+for (const f of readdirSync(ROOT, { recursive: true })) {
+  if (!/\.(html|json|txt|xml|js|webmanifest|ics)$/.test(f) || /^(\.|node_modules|scripts)/.test(f)) continue;
+  for (const s of unsourced(read(join(ROOT, f)))) errors.push(`/${f}: حكم حديثي بلا مرجع محدد أو بلا قائل: ${s.trim().slice(0, 160)}`);
+}
 
 console.log(errors.join("\n"));
 console.log(JSON.stringify({ pages: pages.length, indexable: indexable.size, sitemap: map.length, links, errors: errors.length }));
