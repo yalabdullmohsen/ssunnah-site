@@ -10,6 +10,7 @@ import { loadQuran, badQuotes, badEvidences } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
 import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
 import { buildAdhkar } from "./build-adhkar.mjs";
+import { MAQASID, maqsudDesc, maqsudSection } from "./surah-maqasid.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -89,6 +90,30 @@ ${qs.map((q, i) => `<div data-q="${q.correct}"><h3 tabindex="-1">السؤال ${
 <script defer src="/assets/quiz-challenge.js"></script>
 `;
 
+// تصحيحات بالحرف لنصوص سُجّل خطؤها لبيانات التطبيق. يُحذف السطر حين تصل البيانات مصححة، وغيابُ النص القديم لا يضر.
+const SOME = ["مواضع ذكره في القرآن", "من مواضع ذكره في القرآن"];
+export const FIXES = {
+  // الآية «وإلى مدين أخاهم شعيبًا»؛ و«أخيهم» وصف له لا اسم لقومه.
+  shuayb: [["شعيب عليه السلام نبي مدين، أرسله الله إلى «أخيهم» (الأعراف ٨٥)، يدعوهم", "شعيب عليه السلام نبي مدين، أرسله الله إلى قومه، قال تعالى: ﴿وَإِلَىٰ مَدْيَنَ أَخَاهُمْ شُعَيْبًا﴾ (الأعراف ٨٥)، يدعوهم"]],
+  // القائمة في هذه الصفحات لا تستوعب كل المواضع.
+  ...Object.fromEntries(["dawud", "harun", "hud", "ibrahim", "ismail", "lut", "musa", "nuh", "salih", "yaqub"].map((k) => [k, [SOME]])),
+  // صحيح مسلم 2137: باء الجر مكسورة في الطبعتين التركية وعبد الباقي، والفتح خطأ في النسخة الرقمية.
+  "صحيح مسلم (2137)": [["بَأَيِّهِنَّ", "بِأَيِّهِنَّ"]],
+};
+// النسخة الرقمية للصحيحين تكتب ياء المتكلم المشددة ألفًا مقصورة (عَلَىَّ، إِلَىَّ).
+const yaa = (t) => t.replaceAll("ى\u064E\u0651", "ي\u064E\u0651").replaceAll("ى\u0651\u064E", "ي\u0651\u064E");
+export const fixed = (id, text) => (typeof text === "string" ? (FIXES[id] ?? []).reduce((t, [from, to]) => (t.includes(to) ? t : t.replaceAll(from, () => to)), yaa(text)) : text);
+
+// آثار نقل ظاهرة في نص التفسير: شرطة قبل علامة التنصيص، وسكون منفصل عن حرفه، ونقطة بعد فاصلة أو استفهام.
+export const tidy = (s) => s.replaceAll('\\"', '"').replace(/ \u0652/g, "").replace(/،\s*\.(?!\.)/g, ".").replace(/؟\.(?!\.)/g, "؟");
+// فقرة من التفسير تكررت بنصها داخل فقرة مجاورة أطول منها: تبقى الأطول وحدها، ولا يسقط من النص شيء.
+const letters = (s) => s.replace(/[^ء-ي ]/g, "").replace(/\s+/g, " ").trim();
+export const dedupe = (body) => {
+  const lines = body.split("\n"), keys = lines.map(letters);
+  const inside = (i, j) => keys[j] && keys[j].includes(keys[i]) && (keys[j] !== keys[i] || j < i);
+  return lines.filter((_, i) => keys[i].length <= 60 || ![i - 2, i - 1, i + 1, i + 2].some((j) => inside(i, j))).join("\n");
+};
+
 export function load(dir) {
   const j = (f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
   const surahs = j("quran/surah-stories.json").filter((s) => s.source && s.namingReason);
@@ -98,6 +123,7 @@ export function load(dir) {
   const people = j("quran/people.json").filter((p) => p.category === "prophet" && p.occurrences?.length).map((p) => ({ ...p, prophetSlug: p.slug }));
   const prophets = [], held = [];
   for (const p of j("sirah/prophets-knowledge.json").filter((p) => p.review_status === "verified" && p.sources?.length)) {
+    for (const s of p.sections) s.body = dedupe(tidy(fixed(p.meta.slug, s.body)));
     const bad = [...badEvidences(p.evidences, quran), ...p.sections.flatMap((s) => badQuotes(s.body, quran))];
     if (bad.length) held.push({ slug: p.meta.slug, title: p.title, bad }); else prophets.push(p);
   }
@@ -118,6 +144,7 @@ export function load(dir) {
   const fadl = j("adhkar/adhkar-fadl.json");
   // لا يُنشر على الموقع عنصر يخصّ عنوانه ذكرًا بعينه وحديثه في الذكر عمومًا، حتى يراجعه مختص.
   fadl.items = fadl.items.filter((x) => !FADL_HELD.has(`${x.repoFile.split("/").at(-1)}:${x.repoN}`));
+  for (const x of fadl.items) x.fadl = fixed(x.source, x.fadl);
   return { surahs, people, prophets, held, quiz, fadl, challenge: loadChallenge(j, quran, names) };
 }
 
@@ -274,11 +301,11 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     add({
       path: sPath(s), section: sCrumb[0], deep: `quran/surah-stories/${s.number}`, crumbs: [sCrumb],
       title: titled(`سورة ${s.name}: الجزء والصفحة وسبب التسمية`),
-      desc: fit(155, `${facts} سبب تسميتها، ومن موضوعاتها: ${s.mainThemes.join("، ")}.`, `${facts} سبب تسميتها وموضوعاتها ومصدرها.`),
+      desc: MAQASID[s.number] ? maqsudDesc(s.number) : fit(155, `${facts} سبب تسميتها، ومن موضوعاتها: ${s.mainThemes.join("، ")}.`, `${facts} سبب تسميتها وموضوعاتها ومصدرها.`),
       h1: `سورة ${s.name}`, lead: `سورة ${KIND[s.revelationPlace]} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
       body:
         block("سبب التسمية", `<p>${esc(s.namingReason)}</p>`) +
-        block("موضوعاتها", s.mainThemes.length ? list(s.mainThemes) : "") +
+        (MAQASID[s.number] ? `${maqsudSection(s.number)}\n` : block("موضوعاتها", s.mainThemes.length ? list(s.mainThemes) : "")) +
         block("قصص وردت فيها", s.mainStories.length ? list(s.mainStories) : "") +
         block("دروس منها", lessons.length ? list(lessons) : "") +
         block("فضلها", s.virtues ? `<p>${esc(s.virtues)}</p>` : "") +
