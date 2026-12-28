@@ -6,6 +6,7 @@ assert.deepEqual(Q.answer(s, 2, 1, 3), [2], "لا قفز فوق سؤال"); s = 
 assert.equal(Q.score(s, [2, 1, 3]), 2); assert.deepEqual(Q.restore("[2,0]", [4, 4, 4]), [2, 0]);
 for (const bad of ["", "x", "{}", "[9]", "[0,0,0,0]", '["1"]', "[1.5]"]) assert.deepEqual(Q.restore(bad, [4, 4, 4]), [], bad);
 const html = readFileSync(new URL("../quiz/index.html", import.meta.url), "utf8"), head = html.slice(0, html.indexOf("</head>"));
+assert.match(html, /data-set="quiz-ayah-\d+-\d+(,quiz-ayah-\d+-\d+){2}"/, "معرّفات التحدي كما في البيانات");
 const box = html.slice(html.indexOf('id="challenge"'), html.indexOf("<!--challenge:end-->"));
 const items = [...box.matchAll(/data-q="(\d)"([\s\S]*?)data-fb/g)]; assert.equal(items.length, 3);
 for (const [, c, body] of items) {
