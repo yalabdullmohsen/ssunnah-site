@@ -3,6 +3,7 @@
 // المدخل هو تصدير التطبيق المحجوبة عناصرُه سلفًا. الناتج حتمي: لا تواريخ ولا عشوائية.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { BEACON } from "./analytics.mjs";
+import { stamp } from "./partner-link.mjs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -380,7 +381,7 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
         `<section class="qa" id="${esc(x.id)}"><h2>${esc(x.dhikr)}</h2><p>${esc(fadl.prefix)}«${esc(x.fadl)}»</p><p class="src">${esc(x.source)} · الدرجة: ${esc(x.grade)}</p></section>`).join("\n") +
       `\n<p class="src">النسخة الرقمية لنص الصحيحين من مشروع <a href="https://github.com/fawazahmed0/hadith-api">fawazahmed0/hadith-api</a> (رخصة Unlicense). <a href="/sources/">مصادر المحتوى</a></p>\n`,
   });
-  return out;
+  return new Map([...out].map(([p, h]) => [p, stamp(h, `${p.slice(1)}index.html`)]));
 }
 
 // عناوين الموقع القديم: أسماء بديلة للأنبياء (من ROUTE_TEMPLATE_MAP) وصفحات الشخصيات التي لها صفحة نبي.

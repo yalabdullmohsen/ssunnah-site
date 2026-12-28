@@ -20,6 +20,10 @@
 
 بعد كل دمج في `main` يرسل `.github/workflows/indexnow.yml` الصفحات المتغيّرة إلى IndexNow (Bing وYandex وNaver وSeznam وYep) بعد أن تصير الخريطة الجديدة حية. لإرسالها كلها شغّل سير العمل يدويًا. الإبلاغ لا يضمن الفهرسة، وجوجل لا يستعمل IndexNow.
 
+## روابط المتجر وقياسها
+
+معرّف مزوّد App Store في ثابت `PT` بـ`scripts/partner-link.mjs`، وهو فارغ فتبقى الروابط عادية. بعد وضعه شغّل `node scripts/partner-link.mjs --apply` (و`--check` يفحص)، فيأخذ كل رابط رمز قسمه (`web-mushaf`…) بلا كوكيز ولا تتبع. المولّدات تسم ما تكتبه بنفسها.
+
 ## جداول الختمة والورد
 
 `node scripts/build-tables.mjs` يكتب جداول `/ramadan/` و`/wird/` من منطق `assets/khatma.js` نفسه، وأمثلة `/hifz-review/` من `assets/hifz-review.js`، ومواعيد `/hijri/` وملف `assets/hijri.ics` من `assets/hijri.js` (السنوات في `scripts/hijri-dates.mjs`)، و`--check` يفحصها. والورقة `assets/khatma-ramadan-29.pdf` من `node scripts/build-tables.mjs --print` ثم تحويلها إلى PDF بمقاس A4.

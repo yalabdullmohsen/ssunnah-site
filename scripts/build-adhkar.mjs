@@ -2,6 +2,7 @@
 // صفحات الأذكار من الصحيحين: الصباح والمساء، والنوم، وبعد الصلاة. النصوص منقولة من صحيح البخاري وصحيح مسلم بأرقامها، ومعها صيغة الصباح من صحيح ابن حبان. والآيات من scripts/ayat.json حرفيًا.
 // الاستعمال: node scripts/build-adhkar.mjs، و--check للفحص، و--print <sabah-masa|nawm|baad-salah> يطبع ورقة A4 (تُحوَّل إلى assets/adhkar-<الاسم>.pdf).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { stamp } from "./partner-link.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("..", import.meta.url), NONE = "لم يُذكر عدد في الحديث";
@@ -152,7 +153,7 @@ export function render(shell, page) {
 export function buildAdhkar(check = false) {
   const shell = readFileSync(new URL("adhkar/fadl/index.html", root), "utf8");
   return PAGES.filter((page) => {
-    const out = new URL(`adhkar/${page.slug}/index.html`, root), next = render(shell, page);
+    const out = new URL(`adhkar/${page.slug}/index.html`, root), next = stamp(render(shell, page), `adhkar/${page.slug}/index.html`);
     let old = "";
     try { old = readFileSync(out, "utf8"); } catch { /* أول بناء */ }
     if (old !== next && !check) { mkdirSync(new URL(".", out), { recursive: true }); writeFileSync(out, next); }
