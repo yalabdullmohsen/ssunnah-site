@@ -14,6 +14,20 @@ const entries = [...generated.matchAll(/^\- \[.*?\]\((https:\/\/ssunnah\.com\/[^
 assert.deepEqual(entries, urls);
 assert.equal(new Set(entries).size, entries.length);
 assert.equal(read("llms.txt").match(/https:\/\/ssunnah\.com\/llms-full\.txt/g)?.length, 1);
+// الروابط المنتقاة في الفهرس المختصر تُحفظ خارج مقطع المحتوى المولّد.
+const short = read("llms.txt");
+const manual = short.split("<!--content:start-->")[0];
+const curated = [
+  "/features/", "/features/zakat/", "/features/mawarith/", "/features/tafsir/", "/releases/",
+];
+for (const path of curated) {
+  const url = "https://ssunnah.com" + path;
+  const link = `](${url})`;
+  assert.equal(short.split(link).length - 1, 1, url);
+  assert.ok(manual.includes(link), `رابط خارج القسم اليدوي: ${url}`);
+  assert.ok(urls.includes(url), `رابط خارج خريطة الموقع: ${url}`);
+}
+
 
 const sample = mkdtempSync(join(tmpdir(), "ssunnah-discovery-"));
 try {
