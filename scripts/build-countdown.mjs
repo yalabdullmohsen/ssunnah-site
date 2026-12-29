@@ -18,7 +18,7 @@ export const FAQ = [
 ];
 const table = (caption, heads, rows) => `<table class="plan"><caption>${caption}</caption><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(([h, ...c]) => `<tr><th scope="row">${h}</th>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("\n")}</tbody></table>`;
 const link = (href, name, small) => `<li><a href="${href}">${name}<small>${small}</small></a></li>`;
-const body = `<section aria-labelledby="t-left">${countdown}
+const body = `<section aria-labelledby="t-left">${countdown.replace('id="ramadan-left"', `id="ramadan-left" data-ramadan-year="${Y}"`)}
 <p><a class="btn" href="webcal://ssunnah.com/assets/hijri.ics">أضف الموعد إلى تقويمك</a></p>
 <p>الزر يفتح تقويم الآيفون أو الماك. ولغيرهما: <a href="/assets/hijri.ics" download>نزّل ملف التقويم</a>. فيه رمضان والعيدان وبداية كل شهر هجري.</p></section>
 <section><h2>كم يوم باقي على رمضان ${G}؟</h2>

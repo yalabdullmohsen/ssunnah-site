@@ -87,8 +87,18 @@
   var $ = function (id) { return document.getElementById(id); };
   // عدّاد رمضان في صفحة الختمة وصفحة التاريخ. بلا تقويم أم القرى يبقى التاريخ المكتوب وحده.
   function showRamadan() {
-    var r = nextRamadan(today());
-    $("ramadan-left").textContent = ramadanText(r);
+    var left = $("ramadan-left"), now = today(), fixed = Number(left.getAttribute("data-ramadan-year")), r;
+    if (fixed >= MIN && fixed <= MAX && fixed % 1 === 0) {
+      // الصفحة المؤرخة تعرض رمضان سنتها فقط، ولا تنتقل إلى السنة التالية تحت عنوان قديم.
+      var start = toGregorian(fixed, 9, 1), end = toGregorian(fixed, 10, 1);
+      if (!start || !end) return;
+      var days = Math.round((start - now) / DAY);
+      r = { y: fixed, at: start, day: now >= start && now < end ? 1 - days : 0, left: days };
+      left.textContent = now >= end ? "انتهى رمضان " + fixed + " هـ وفق تقويم أم القرى." : ramadanText(r);
+    } else {
+      r = nextRamadan(now);
+      left.textContent = ramadanText(r);
+    }
     $("ramadan-date").textContent = "أول رمضان " + r.y + " هـ: " + weekday(r.at) + " " + gregText(r.at);
   }
   // صفحة التاريخ تشغّل هذا الملف قبل أقسامها اللاحقة حتى لا تدفعها الأداة بعد الرسم (CLS)، فما يخصها ينتظر تمام القراءة.
