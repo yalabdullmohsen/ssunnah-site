@@ -37,6 +37,7 @@ export const LINKS = (except) => PAGES.filter((p) => p.path !== except).map((p) 
 
 const page = ({ name, path, title, desc, sections }) => ({
   path, h1: name, title, desc, lead: desc, parent: ["/ramadan/", "ختمة رمضان"], name, image: "og-ramadan.jpg", arg: "daily-wird",
+  head: "\n<style>.read ul:not(.links){margin-bottom:12px}</style>",
   body: `${sections.map(([h, b]) => `<section><h2>${h}</h2>\n${b}</section>`).join("\n")}
 <section><h2>اقرأ أيضًا</h2><ul class="links">${LINKS(path)}${link("/ramadan/countdown/", "كم باقي على رمضان؟", "عدّاد يومي وتقويم الشهر بالميلادي")}${link("/ramadan/", "جدول ختم القرآن في رمضان", "على الصلوات الخمس، وملف PDF للطباعة")}</ul></section>
 <p class="src"><a href="/sources/">مصادر المحتوى</a> · <a href="/corrections/">أبلغ عن خطأ</a></p>
