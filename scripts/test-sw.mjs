@@ -43,7 +43,8 @@ stores.set("sunnah-v11", new Map([[key(rangeA), response("قديم")]]));
 await lifecycle("install");
 await lifecycle("activate");
 assert.ok(skipped && claimed);
-assert.deepEqual([...stores.keys()].sort(), ["other", "sunnah-v12"], "يُحذف كاش الموقع القديم فقط");
+const current = `sunnah-v${read("sw.js").match(/VERSION = (\d+)/)[1]}`;
+assert.deepEqual([...stores.keys()].sort(), ["other", current], "يُحذف كاش الموقع القديم فقط");
 
 // الشبكة أولًا: المحفوظ لا يسبق الجديد.
 network = async () => response("جديد");
@@ -100,7 +101,7 @@ for (const [path, extra] of [["https://apps.apple.com/app/id1", {}], ["/assets/c
   assert.equal((await get(path, extra)).handled, false, `يجب ألا يُعترض ${path}`);
 
 // كل أصل محلي تحتاجه الصفحات الأساسية مخزَّن مسبقًا بعنوانه نفسه.
-const core = [...stores.get("sunnah-v12").keys()];
+const core = [...stores.get(current).keys()];
 for (const page of ["/", "/ramadan/", "/quiz/", "/wird/", "/offline.html"]) {
   const file = page.endsWith("/") ? `${page}index.html` : page;
   const html = read(file);

@@ -14,6 +14,7 @@ import { buildAdhkar } from "./build-adhkar.mjs";
 import { ungraded } from "./grades.mjs";
 import { fixTafsir, braceVerses } from "./tafsir-fixes.mjs";
 import { MAQASID, maqsudSection } from "./surah-maqasid.mjs";
+import { BAR, HEADER_BUTTON } from "./app-cta.mjs";
 import { asbabSection, surahTitle } from "./surah-asbab.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -375,13 +376,13 @@ ${og}
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/cairo-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="sub">
 ${T.symbol}
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-<header class="top"><div class="w"><a class="brand" href="/"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#star"/></svg>سُنّة</a></div></header>
+<header class="top"><div class="w"><a class="brand" href="/"><svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#star"/></svg>سُنّة</a>${HEADER_BUTTON}</div></header>
 <main id="main">
 <div class="phead read-head"><div class="w"><div>
 <nav class="crumbs" aria-label="مسار الصفحة">${[["/", "الرئيسية"], ...crumbs].map(([h, n]) => `<a href="${h}">${esc(n)}</a> <span aria-hidden="true">/</span> `).join("")}<span>${esc(h1)}</span></nav>
@@ -395,7 +396,7 @@ ${plain(body)}
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
-<div class="bar" id="bar" role="region" aria-label="تنزيل التطبيق"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
+${BAR}
 ${BEACON}
 </body>
 </html>
@@ -538,7 +539,7 @@ export function redirects({ people, prophets }) {
 <title>انتقلت الصفحة | سُنّة</title>
 <link rel="canonical" href="${BASE}/prophets/${to}/">
 <meta http-equiv="refresh" content="0; url=/prophets/${to}/">
-<link rel="stylesheet" href="/assets/site.css?v=18">
+<link rel="stylesheet" href="/assets/site.css?v=19">
 </head>
 <body class="sub">
 <main class="w read"><p>انتقلت الصفحة إلى <a href="/prophets/${to}/">قصة ${esc(published.get(to))}</a>.</p></main>
