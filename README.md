@@ -42,4 +42,6 @@
 
 `node scripts/build-adhkar.mjs` يولّد `/adhkar/sabah-masa/` و`/adhkar/nawm/` و`/adhkar/baad-salah/` من النصوص المكتوبة فيه بأرقامها في الصحيحين (و`--check` يفحصها، و`--print <الاسم>` يطبع ورقة `assets/adhkar-<الاسم>.pdf`).
 
+`node scripts/build-arbaeen.mjs` يولّد `/arbaeen-nawawi/` من `scripts/arbaeen.json` (المتن مطابق للمطبوع المحقق في بيانات التطبيق)، و`--check` يفحصها.
+
 `scripts/mushaf-data.json` فيه صفحات السور والأجزاء بمصحف المدينة، و`node scripts/build-mushaf.mjs` يولّد `/quran/` منه (و`--check` يفحصها)، وصفحات السور تأخذ منه قسم «في أي جزء وصفحة» عبر مولّد المحتوى. والورقة `assets/quran-index.pdf` من `--print` ثم تحويلها إلى PDF بمقاس A4.
