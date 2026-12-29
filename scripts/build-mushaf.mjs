@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // فهرس السور والأجزاء بصفحات مصحف المدينة: صفحة /quran/ وقسم «في أي جزء وصفحة» في صفحات السور.
 // الاستعمال: node scripts/build-mushaf.mjs، و--check للفحص، و--print يطبع ورقة A4 (تُحوَّل إلى assets/quran-index.pdf).
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { stamp } from "./partner-link.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -73,12 +73,53 @@ export function render(shell) {
   h = swap(h, /<article class="w read wide">[\s\S]*?<\/article>/, body);
   return h.replace(' aria-current="page"', "");
 }
+// صفحة رابط «تدرّب على هذا المقطع» (/mushaf/repeat/): هبوط غير مفهرس، وقيم الرابط يعرضها assets/mushaf-repeat.js بعد التحقق.
+const REPEAT = "mushaf/repeat/index.html";
+const R_TITLE = "تدرّب على هذا المقطع", R_DESC = "رابط لتكرار مقطع من آيات سورة واحدة في تطبيق سُنّة للحفظ والمراجعة.";
+const repeatBody = `<article class="w read">
+<section id="err" role="alert" hidden><h2>تعذّر فتح المقطع</h2><p id="err-text"></p><p>اطلب الرابط من صاحبه مرة أخرى.</p></section>
+<section id="seg" aria-labelledby="seg-title" hidden><h2 id="seg-title"></h2>
+<ul><li>الآيات: <span id="seg-ayahs"></span></li><li>التكرار: <span id="seg-times"></span></li><li>صفحات السورة في مصحف المدينة: <span id="seg-pages"></span></li></ul>
+<p style="margin-top:18px"><a class="btn" id="seg-open" href="majlisilm://mushaf">افتح في التطبيق</a></p>
+<p>إن فتح التطبيق على المصحف ولم يبدأ التكرار، فانتقل إلى أول آية في المقطع، وافتح خيارات الآية، واختر «تكرار مقطع»، ثم آخر آية وعدد المرات.</p>
+<p><a id="seg-page" href="/quran/surah-stories/">قصص السور</a></p></section>
+<noscript><p>لا يمكن عرض تفاصيل المقطع لأن JavaScript متوقف في متصفحك.</p></noscript>
+<section><h2>ما هذا الرابط؟</h2><p>رابط يحدد مقطعًا من سورة واحدة (أول آية وآخر آية) وعدد مرات تكراره، ليتدرّب عليه من يصله في تطبيق سُنّة.</p><p>تختار المقطع أيضًا من التطبيق نفسه: افتح خيارات الآية في المصحف، ثم «تكرار مقطع».</p></section>
+<aside class="cta"><p>لم تنزّل سُنّة بعد؟ مجاني للآيفون والآيباد.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>
+<script type="application/json" id="surahs">${JSON.stringify(SURAHS.map(([name, ayat, , , from, to]) => [name, ayat, from, to]))}</script>
+<script defer src="/assets/mushaf-repeat.js"></script>
+</article>`;
+
+export function renderRepeat(shell) {
+  const url = "https://ssunnah.com/mushaf/repeat/";
+  const swap = (html, re, to) => { if (!re.test(html)) throw new Error(`القالب تغيّر: ${re}`); return html.replace(re, () => to); };
+  let h = shell;
+  h = swap(h, /<title>.*?<\/title>/, `<title>${R_TITLE} | سُنّة</title>\n<meta name="robots" content="noindex">\n<meta name="referrer" content="origin">`);
+  h = swap(h, /(<meta name="description" content=)".*?"/, `<meta name="description" content="${R_DESC}"`);
+  h = swap(h, /<link rel="canonical" href=".*?">/, `<link rel="canonical" href="${url}">`);
+  h = swap(h, /app-argument=[^"]*"/, 'app-argument=majlisilm://mushaf"');
+  h = swap(h, /<meta property="og:url" content=".*?">/, `<meta property="og:url" content="${url}">`);
+  h = swap(h, /<meta property="og:title" content=".*?">/, `<meta property="og:title" content="${R_TITLE}">`);
+  h = swap(h, /<meta property="og:description" content=".*?">/, `<meta property="og:description" content="${R_DESC}">`);
+  h = swap(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, "");
+  h = swap(h, /<nav class="crumbs"[\s\S]*?<\/nav>\n<h1>.*?<\/h1>\n<p>.*?<\/p>/, `<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> <span aria-hidden="true">/</span> <a href="/mushaf/">المصحف والحفظ</a></nav>\n<h1>${R_TITLE}</h1>\n<p>مقطع من القرآن تكرره للحفظ والمراجعة.</p>`);
+  h = swap(h, /<article class="w read wide">[\s\S]*?<\/article>/, repeatBody);
+  // بلا عدّاد: العنوان يحمل قيم المقطع، فلا يُرسل.
+  h = swap(h, /<script defer src="https:\/\/static\.cloudflareinsights\.com[^\n]*\n/, "");
+  return h.replace(' aria-current="page"', "");
+}
 export function buildMushaf(check = false) {
-  const out = new URL(FILE, root), next = stamp(render(readFileSync(new URL("quran/surah-stories/index.html", root), "utf8")), FILE);
-  let old = "";
-  try { old = readFileSync(out, "utf8"); } catch { /* أول بناء */ }
-  if (old !== next && !check) writeFileSync(out, next);
-  return old === next;
+  const shell = readFileSync(new URL("quran/surah-stories/index.html", root), "utf8");
+  let same = true;
+  for (const [file, make] of [[FILE, render], [REPEAT, renderRepeat]]) {
+    const out = new URL(file, root), next = stamp(make(shell), file);
+    let old = "";
+    try { old = readFileSync(out, "utf8"); } catch { /* أول بناء */ }
+    if (old === next) continue;
+    same = false;
+    if (!check) { mkdirSync(new URL(".", out), { recursive: true }); writeFileSync(out, next); }
+  }
+  return same;
 }
 
 const sheet = () => {
@@ -98,5 +139,5 @@ footer{display:flex;justify-content:space-between;align-items:center;margin-top:
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes("--print")) process.stdout.write(sheet());
-  else if (!buildMushaf(process.argv.includes("--check")) && process.argv.includes("--check")) { console.error(`${FILE}: قديمة، شغّل scripts/build-mushaf.mjs`); process.exitCode = 1; }
+  else if (!buildMushaf(process.argv.includes("--check")) && process.argv.includes("--check")) { console.error(`${FILE} أو ${REPEAT}: قديمة، شغّل scripts/build-mushaf.mjs`); process.exitCode = 1; }
 }
