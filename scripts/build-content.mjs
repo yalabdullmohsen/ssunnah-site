@@ -7,13 +7,13 @@ import { stamp } from "./partner-link.mjs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadQuran, badQuotes, badEvidences, skeleton } from "./verse-match.mjs";
+import { loadQuran, badQuotes, badEvidences, skeleton, noBasmala } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
 import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
 import { buildAdhkar } from "./build-adhkar.mjs";
 import { ungraded } from "./grades.mjs";
 import { fixTafsir, braceVerses } from "./tafsir-fixes.mjs";
-import { MAQASID, maqsudDesc, maqsudSection } from "./surah-maqasid.mjs";
+import { MAQASID, maqsudSection } from "./surah-maqasid.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -82,6 +82,7 @@ function loadChallenge(j, quran, names) {
     // علامات الضبط والوقف الصغيرة لا يرسمها خط الموقع بدقة، فلا تُختار آية فيها
     if (q?.review_status !== "verified" || !stem || /[\u06D6-\u06ED]/.test(stem + options.join("")) || new Set(options).size !== 4 || badQuotes(`﴿${stem} ${q.meta.correct}﴾`, quran).length || q.evidences[0].text.trim() !== `${stem} ${q.meta.correct}`)
       throw new Error(`سؤال التحدي ${id} لا يصلح للنشر`);
+    options.forEach((o, k) => { options[k] = noBasmala(o); });
     const c = options.indexOf(q.meta.correct), at = (i * 2 + 1) % 4;   // موضع ثابت متغيّر بين الأسئلة، فالبناء حتمي
     [options[c], options[at]] = [options[at], options[c]];
     return { id, stem, options, correct: at, ref: `سورة ${names[s - 1]}، الآية ${a}` };
@@ -235,6 +236,7 @@ export function load(dir) {
     for (const s of p.sections) if (s.key === "story") s.body = braceVerses(s.body, (v) => skeleton(v).length > 4 && quran.whole.includes(skeleton(v)));
     for (const s of [...p.sources, ...p.sections.flatMap((x) => x.sources ?? [])]) s.locator = fixed(p.meta.slug, s.locator);
     const bad = [...badEvidences(p.evidences, quran), ...p.sections.flatMap((s) => badQuotes(s.body, quran))];
+    for (const e of p.evidences) if (e.type === "ayah" && e.text && e.surah > 1) e.text = noBasmala(e.text);
     if (bad.length) held.push({ slug: p.meta.slug, title: p.title, bad }); else prophets.push(p);
   }
   // سؤال موثق: معتمد تحريريًا ومرجعه برقم. تُترك أبواب الفقه، ويُوزَّع بالتناوب على الأبواب.
@@ -277,6 +279,17 @@ export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 export const plain = (s) => String(s).replace(/\s+[—–]\s+/g, "، ").replace(/([0-9٠-٩])–(?=[0-9٠-٩])/g, "$1 إلى ").replace(/(?<![-\w/])(\d{1,3})-(?=\d{1,3}(?![-\w]))/g, "$1 إلى ");
 const fit = (max, ...options) => options.find((o) => [...o].length <= max) ?? options.at(-1);
 const titled = (t) => fit(60, `${t} | سُنّة`, t);
+/** وصف السورة يبدأ بجواب «لماذا سميت»، أكثر ما ظهرت به صفحات السور في جوجل (Search Console، ديسمبر 2026)، ثم موضعها إن اتسع. */
+export const surahDesc = (s) => {
+  const head = `سورة ${s.name}: ${plain(s.namingReason).replace(/[.،]?$/, ".")}`;
+  return fit(155, `${head} وهي ${where(s.number)}، وعدد آياتها ${s.ayahCount}.`, `${head} وهي ${where(s.number)}.`, `${head} وعدد آياتها ${s.ayahCount}.`, head);
+};
+/** أنبياء خبرهم قليل: يُسأل عنهم «من هو» و«كم مرة ذُكر»، فالعنوان والوصف من قسم التعريف في الصفحة نفسها. */
+const WHO = {
+  idris: "ذُكر باسمه في سورتين فقط: مريم والأنبياء.",
+  "dhul-kifl": "ذُكر في سورتين فقط: الأنبياء وص.",
+  "al-yasa": "ذُكر في سورتين: الأنعام وص.",
+};
 
 const template = () => {
   const t = readFileSync(join(ROOT, "hadith/index.html"), "utf8");
@@ -415,14 +428,13 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     const cited = surahEvidences(prophets, s.number);
     const asked = surahQuestions(quiz, surahs.map((x) => x.name), s.name);
     const prev = surahs[i - 1], next = surahs[i + 1];
-    const facts = `سورة ${s.name} ${where(s.number)}، وعدد آياتها ${s.ayahCount}.`;
     add({
       path: sPath(s), section: sCrumb[0], deep: `quran/surah-stories/${s.number}`, crumbs: [sCrumb],
-      title: titled(`سورة ${s.name}: الجزء والصفحة وسبب التسمية`),
-      desc: MAQASID[s.number] ? maqsudDesc(s.number) : fit(155, `${facts} سبب تسميتها، ومن موضوعاتها: ${s.mainThemes.join("، ")}.`, `${facts} سبب تسميتها وموضوعاتها ومصدرها.`),
+      title: titled(`سبب تسمية سورة ${s.name}، والجزء والصفحة`),
+      desc: surahDesc(s),
       h1: `سورة ${s.name}`, lead: `سورة ${KIND[s.revelationPlace]} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
       body:
-        block("سبب التسمية", `<p>${esc(s.namingReason)}</p>`) +
+        block(`لماذا سُمّيت سورة ${s.name} بهذا الاسم؟`, `<p>${esc(s.namingReason)}</p>`) +
         (MAQASID[s.number] ? `${maqsudSection(s.number)}\n` : block("موضوعاتها", s.mainThemes.length ? list(s.mainThemes) : "")) +
         block("قصص وردت فيها", s.mainStories.length ? list(s.mainStories) : "") +
         block("دروس منها", lessons.length ? list(lessons) : "") +
@@ -467,8 +479,8 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
       .map((e) => `<li><p class="ayah">﴿${esc(e.text)}﴾</p><small>سورة ${esc(sName(e.surah))}: ${e.from}${e.to > e.from ? `–${e.to}` : ""}</small></li>`).join("");
     add({
       path: rPath(p), tanzil: Boolean(ayat), section: rCrumb[0], deep: `prophets/${p.meta.slug}`, crumbs: [rCrumb],
-      title: titled(`${storyOf(p)} في القرآن`),
-      desc: fits ? `${intro}${topics.slice(0, fits).join("، ")}.` : `${storyOf(p)} في القرآن الكريم مع مصدر كل قسم.`,
+      title: titled(WHO[p.meta.slug] ? `من هو ${p.title}؟ قصته في القرآن` : `${storyOf(p)} في القرآن`),
+      desc: WHO[p.meta.slug] ? `من هو ${p.title}؟ ${WHO[p.meta.slug]} نسبه وما ثبت من خبره، مع آيات القرآن ومصدر كل قسم.` : fits ? `${intro}${topics.slice(0, fits).join("، ")}.` : `${storyOf(p)} في القرآن الكريم مع مصدر كل قسم.`,
       h1: storyOf(p), lead: "مع آيات القرآن الكريم ومصدر كل قسم.",
       body: parts.join("") +
         (ayat ? `<details class="verses"><summary>آيات الشاهد (${p.evidences.length})</summary><ul>${ayat}</ul></details>\n` : "") +

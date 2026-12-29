@@ -4,7 +4,6 @@
 // الاستعمال: node scripts/surah-maqasid.mjs يحدّث الصفحات المنشورة دون بيانات التطبيق، و--check للفحص.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SURAHS, where } from "./build-mushaf.mjs";
 
 const root = new URL("..", import.meta.url);
 export const MAQASID = JSON.parse(readFileSync(new URL("surah-maqasid.json", import.meta.url), "utf8"));
@@ -17,19 +16,9 @@ export function maqsudSection(n) {
   const { text, book, part, cut } = MAQASID[n], [author, title] = BOOKS[book];
   return `<section><h2>مقصود السورة</h2><p>«${text}»</p><p class="src">من كلام ${author} في «${title}»، الجزء ${ORDINAL[part]}${cut ? "، مختصرًا من أوله" : ""}</p></section>`;
 }
-/** وصف الصفحة: أول العبارات الكاملة التي يتسع لها. */
-export function maqsudDesc(n, max = 155) {
-  const [name, ayat] = SURAHS[n - 1], head = `سورة ${name} ${where(n)}، وعدد آياتها ${ayat}. سبب تسميتها ومقصودها: `;
-  const parts = MAQASID[n].text.split("، ");
-  let out = head + parts[0];
-  for (const p of parts.slice(1)) { if ([...out, ..."، ", ...p, "."].length > max) break; out += `، ${p}`; }
-  return [...out].length < max ? `${out}.` : `سورة ${name} ${where(n)}، وعدد آياتها ${ayat}. سبب تسميتها ومقصودها ومصدرها.`;
-}
 
 export function patchPage(n, html) {
-  const old = html.match(/<meta name="description" content="(.*?)">/)[1];
-  return html.replaceAll(old, () => maqsudDesc(n))
-    .replace(/<section><h2>(?:موضوعاتها|مقصود السورة)<\/h2>[\s\S]*?<\/section>/, () => maqsudSection(n));
+  return html.replace(/<section><h2>(?:موضوعاتها|مقصود السورة)<\/h2>[\s\S]*?<\/section>/, () => maqsudSection(n));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

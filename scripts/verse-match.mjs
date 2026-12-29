@@ -38,10 +38,16 @@ export const badQuotes = (text, quran) =>
     .map((f) => f.trim())
     .filter((f) => skeleton(f) && !quran.whole.includes(skeleton(f)));
 
+/** البسملة ليست من الآية الأولى إلا في الفاتحة، ونص المصحف في بيانات التطبيق يلصقها بها. */
+const M = "[\\u064B-\\u065F\\u0670]*", letters = (w) => [...w].join(M) + M;
+const BASMALA = new RegExp(`^(?:${letters("بسم")} ${letters("ٱلله")} )?${letters("ٱلرحمن")} ${letters("ٱلرحيم")} (?=\\S)`);
+export const noBasmala = (text) => text.replace(BASMALA, "");
+const verseText = (e, text) => (e.surah > 1 && e.from === 1 ? noBasmala(text) : text);
+
 // حقول الآيات: حرفيًا، وبرقم السورة والآية.
 export const badEvidences = (evidences, quran) =>
   evidences.filter((e) => e.type === "ayah" && e.text &&
-    e.text !== Array.from({ length: e.to - e.from + 1 }, (_, i) => quran.verses.get(`${e.surah}:${e.from + i}`)).join(" "))
+    verseText(e, e.text) !== verseText(e, Array.from({ length: e.to - e.from + 1 }, (_, i) => quran.verses.get(`${e.surah}:${e.from + i}`)).join(" ")))
     .map((e) => `${e.surah}:${e.from}-${e.to}`);
 
 // حركات الآيات المقتبسة داخل التفسير: skeleton لا يرى الحركات، فمرّ عليه «تُوعَدُونَ» مكان ﴿تُوعِدُونَ﴾.
