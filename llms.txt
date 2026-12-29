@@ -33,6 +33,7 @@
 - [سُنّة على Android](https://ssunnah.com/android/): لا يوجد تطبيق سُنّة لأندرويد حاليًا؛ المتاح من الموقع وطريقة إضافته إلى الشاشة الرئيسية.
 - [المركز الإعلامي](https://ssunnah.com/press/): وصف التطبيق وحقائقه والشعار واللقطات والمطبوعات للتنزيل.
 - [English press kit](https://ssunnah.com/press/en/): Official English app facts, logos, screenshots and printables; the app itself is in Arabic.
+- [كم باقي على رمضان 2027](https://ssunnah.com/ramadan/countdown/): عدّاد الأيام وتقويم رمضان 1448 بالميلادي وموعد عيد الفطر، بتقويم أم القرى؛ وثبوت الشهر لجهة البلد.
 - [التاريخ الهجري اليوم ومحوّل هجري وميلادي](https://ssunnah.com/hijri/): تاريخ حسابي بتقويم أم القرى وتقويم الشهر؛ وثبوت دخول الشهر لجهة البلد.
 - [أدوات تضمين مجانية](https://ssunnah.com/embed/): خطة الختمة والتاريخ الهجري اليوم داخل أي موقع عبر iframe، بلا ملفات تعريف.
 - [تعاون مجاني للمساجد والحلقات](https://ssunnah.com/partners/): الملصقات وإضافة الدروس والختمة الجماعية وأدوات التضمين.

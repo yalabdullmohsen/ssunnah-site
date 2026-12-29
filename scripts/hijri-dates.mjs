@@ -3,7 +3,7 @@ await import("../assets/hijri.js");
 const H = globalThis.Hijri;
 if (!H.supported()) throw new Error("Node بلا تقويم أم القرى");
 export const YEARS = [1448, 1449];
-const NOTE = "تاريخ حسابي بتقويم أم القرى، وثبوت دخول الشهر لجهة بلدك، وقد يختلف عنه بيوم.";
+export const NOTE = "تاريخ حسابي بتقويم أم القرى، وثبوت دخول الشهر لجهة بلدك، وقد يختلف عنه بيوم.";
 const day = (d) => `${H.weekday(d)} ${H.gregText(d).replace(/ م$/, "")}`;
 const iso = (d) => d.toISOString().slice(0, 10);
 export const OCCASIONS = [["أول رمضان", 9, 1], ["عيد الفطر", 10, 1], ["يوم عرفة", 12, 9], ["عيد الأضحى", 12, 10], ["أول السنة الهجرية", 1, 1], ["يوم عاشوراء", 1, 10]];
@@ -20,6 +20,8 @@ export const countdown = `<h2 id="t-left">كم باقي على رمضان؟</h2>
 <p class="now" id="ramadan-left"></p>
 <p id="ramadan-date">أول رمضان ${YEARS[0]} هـ: ${H.weekday(first)} ${H.gregText(first)}</p>
 <p class="src">العدد محسوب بتقويم أم القرى من تاريخ جهازك. وبداية رمضان حسب رؤية الهلال وإعلان الجهة المختصة في بلدك، وقد تختلف بيوم.</p>`;
+/** رابط الصفحة المفصّلة، يوضع بعد العدّاد في الصفحات الأخرى. */
+export const MORE = '<p><a href="/ramadan/countdown/">كم يوم باقي على رمضان، وتقويمه بالميلادي</a></p>';
 export const FAQ = [
   ["متى رمضان 2027؟", `أول رمضان 1448 يوم ${on(1448, 9, 1)} بتقويم أم القرى، وعدته فيه ${H.monthDays(1448, 9).length} يومًا.`],
   ["متى عيد الفطر 2027؟", `أول شوال 1448 يوم ${on(1448, 10, 1)} بتقويم أم القرى.`],
@@ -27,7 +29,8 @@ export const FAQ = [
   ["متى تبدأ السنة الهجرية 1449؟", `أول محرم 1449 يوم ${on(1449, 1, 1)} بتقويم أم القرى.`],
   ["هل هذه التواريخ نهائية؟", NOTE],
 ];
-export const block = `<section aria-labelledby="t-left">${countdown}</section>
+export const block = `<section aria-labelledby="t-left">${countdown}
+${MORE}</section>
 <section aria-labelledby="t-dates"><h2 id="t-dates">مواعيد رمضان والعيدين 2027 و2028</h2>
 <div class="tw"><table class="plan" id="dates"><caption>بتقويم أم القرى</caption>
 <thead><tr><th scope="col">الموعد</th><th scope="col">الهجري</th><th scope="col">الميلادي</th></tr></thead>
