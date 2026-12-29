@@ -69,3 +69,29 @@ const APP_LINKS = false; // حتى يُجرَّب على آيفون بالتطب
   new IntersectionObserver((e) => { top = e.at(-1).isIntersecting; sync(); }).observe(head);
   if (end) new IntersectionObserver((e) => { tail = e.at(-1).isIntersecting; sync(); }).observe(end);
 })();
+
+// «شارك الصفحة» قبل روابط الموقع في آخر صفحات القراءة: مشاركة الجهاز، وإلا رسالة واتساب جاهزة. بنقرة الزائر فقط، ولا يُعدّ ولا يُرسل شيء.
+(() => {
+  if (typeof document === "undefined" || document.documentElement.lang !== "ar") return;
+  const nav = document.querySelector("main nav.more"), canonical = document.querySelector('link[rel="canonical"]'), h1 = document.querySelector("h1");
+  // صفحات لها مشاركتها، أو ليست للقراءة.
+  if (!nav || !canonical || !h1 || /^\/(khatma\/group|hifz-review|ramadan|lessons\/add|corrections|sources|download)\/$/.test(location.pathname)) return;
+  const url = canonical.href, title = location.pathname === "/" ? "سُنّة" : h1.textContent.trim();
+  const row = document.createElement("p"), share = document.createElement("a"), copy = document.createElement("button"), note = document.createElement("small");
+  row.className = "w share";
+  row.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:28px";
+  for (const x of [share, copy]) { x.className = "btn"; x.style.cssText = "font:inherit;min-height:44px;padding:0 20px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none;cursor:pointer"; }
+  share.textContent = "شارك الصفحة";
+  share.href = `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`;
+  share.target = "_blank"; share.rel = "noopener";
+  if (navigator.share) share.addEventListener("click", (e) => { e.preventDefault(); navigator.share({ title, url }).catch(() => {}); });
+  copy.type = "button"; copy.textContent = "انسخ الرابط";
+  note.setAttribute("role", "status");
+  copy.addEventListener("click", () => {
+    const manual = () => { note.textContent = url; };
+    if (!navigator.clipboard) return manual();
+    navigator.clipboard.writeText(url).then(() => { note.textContent = "نُسخ الرابط"; }, manual);
+  });
+  row.append(share, copy, note);
+  nav.before(row);
+})();

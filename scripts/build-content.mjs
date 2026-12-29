@@ -361,6 +361,7 @@ function page({ path, title, desc, h1, lead, crumbs, body, section, deep, wide, 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
+<meta name="robots" content="max-image-preview:large">
 <meta name="apple-itunes-app" content="app-id=6791255718, app-argument=majlisilm://${deep}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="سُنّة">

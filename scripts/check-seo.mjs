@@ -46,6 +46,7 @@ for (const f of pages) {
   // خارج الفهرسة: التحويلات وصفحتا 404 والانقطاع وأدوات التضمين.
   if (/http-equiv="refresh"/.test(html) || /name="robots" content="[^"]*noindex/.test(html) || path === "/404.html" || path === "/offline.html") continue;
   indexable.add(BASE + path);
+  if (!html.includes('<meta name="robots" content="max-image-preview:large">')) err("بلا إذن الصورة الكبيرة في نتائج البحث وDiscover");
   const body = bare.slice(bare.indexOf("<body")).replace(/<(style|svg)[\s\S]*?<\/\1>/g, "");
   const text = body.replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ");
   if ([...text.replace(/\s+/g, " ")].length < MIN_TEXT) err("صفحة شبه فارغة");
