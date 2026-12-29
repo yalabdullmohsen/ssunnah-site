@@ -18,6 +18,10 @@
 
 يولّد `node scripts/build-discovery.mjs` ملف `llms-full.txt` من خريطة الموقع وعناوين الصفحات وأوصافها المنشورة. يستدعيه مولّد المحتوى أيضًا؛ بعد تعديل صفحة يدوية أو خريطة الموقع شغّله ثم تحقق باستخدام `node scripts/build-discovery.mjs --check` و`node scripts/test-discovery.mjs`. الملف فهرس اختياري للبحث، لا يضمن الفهرسة أو توصيات الذكاء الاصطناعي.
 
+## دليل الصفحات في الذيل
+
+`scripts/site-nav.mjs` مصدر واحد لدليل صفحات الموقع في ذيل كل صفحة عربية. بعد إضافة صفحة قسم أضف رابطها إلى `GROUPS` ثم شغّل `node scripts/site-nav.mjs`، و`--check` يفحصه. ويمنع `node scripts/test-site-nav.mjs` بقاء صفحة قسم خارج الدليل أو صفحة بروابط داخلية قليلة.
+
 ## عدّاد الزيارات
 
 سطر Cloudflare Web Analytics في كل صفحة عامة، يضيفه `node scripts/analytics.mjs` (ومولّد المحتوى يضعه في صفحاته)، وفحصه `node scripts/analytics.mjs --check`. مستثنى من أدوات التضمين وصفحة الانقطاع وصفحات التحويل، ومن `/khatma/group/` و`/hifz-review/` لأن روابطهما تحمل بيانات بعد # وتَعِدان ألا تصل إلى أحد.
