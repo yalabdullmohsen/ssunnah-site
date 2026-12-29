@@ -14,7 +14,6 @@ const MOVED = [
   ["/adhkar/sleep/", "/adhkar/nawm/", "أذكار النوم"],
   ["/anbiya/", "/prophets/", "قصص الأنبياء"],
   ["/annual-courses/", "/lessons/", "دروس الكويت"],
-  ["/arbaeen-nawawi/", "/hadith/", "صفحة الحديث"],
   ["/daily-wird/", "/wird/", "حاسبة الورد اليومي"],
   ["/data-licenses/", "/sources/", "مصادر المحتوى وتراخيصها"],
   ["/hadith/books/", "/hadith/", "صفحة الحديث"],

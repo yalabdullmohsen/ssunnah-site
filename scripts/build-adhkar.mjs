@@ -124,7 +124,7 @@ ${items.map((x) => `${x.group ? `<h2>${x.group}</h2>\n` : ""}<section class="qa"
 <p class="src">هذه أذكار من الصحيحين، وفي كتب السنة غيرها. ${extra}أرقام أحاديث الصحيحين بترقيم محمد فؤاد عبد الباقي. <a href="/sources/">مصادر المحتوى</a></p>
 <aside class="cta"><p>«الأذكار» في تطبيق سُنّة للآيفون والآيباد، مجانًا.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>
 </article>`;
-const STYLE = "<style>@font-face{font-family:Amiri;src:url(/assets/amiri-quran-text.woff2) format(\"woff2\");font-display:swap}.ayah{font-family:Amiri,serif;font-size:1.6rem;line-height:2.1;color:var(--ink)}.dhikr{font-size:1.3rem;line-height:2.2;color:var(--ink)}.plan{width:100%;border-collapse:collapse;text-align:center;margin-bottom:16px}.plan th,.plan td{border:1px solid var(--line);padding:8px 6px}.plan thead th{background:var(--surface);color:var(--green)}.plan tbody a{display:flex;min-height:44px;align-items:center;justify-content:center}</style>";
+export const STYLE = "<style>@font-face{font-family:Amiri;src:url(/assets/amiri-quran-text.woff2) format(\"woff2\");font-display:swap}.ayah{font-family:Amiri,serif;font-size:1.6rem;line-height:2.1;color:var(--ink)}.dhikr{font-size:1.3rem;line-height:2.2;color:var(--ink)}.plan{width:100%;border-collapse:collapse;text-align:center;margin-bottom:16px}.plan th,.plan td{border:1px solid var(--line);padding:8px 6px}.plan thead th{background:var(--surface);color:var(--green)}.plan tbody a{display:flex;min-height:44px;align-items:center;justify-content:center}</style>";
 
 /** القالب هو صفحة «فضل الأذكار» المنشورة: الرأس والتذييل والعدّاد منها، والباقي من هنا. */
 export function render(shell, page) {
