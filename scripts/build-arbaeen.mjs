@@ -13,7 +13,7 @@ export const ITEMS = JSON.parse(readFileSync(new URL("arbaeen.json", import.meta
 
 const item = ({ n, title, says, matn, src, nawawi, note }) => `<section class="qa" id="h${n}"><h2>الحديث ${n}: ${title}</h2><p>${says}</p><p class="dhikr">${matn}</p><p class="src">${src}${nawawi ? `<br>${nawawi}` : ""}${note ? `<br>${note}` : ""}</p></section>`;
 const body = `<article class="w read">
-<section aria-labelledby="index"><h2 id="index">فهرس الأحاديث</h2><ol class="links grid">${ITEMS.map(({ n, title }) => `<li><a href="#h${n}">${n}. ${title}</a></li>`).join("")}</ol></section>
+<details><summary>فهرس الأحاديث الـ42</summary><ol class="links grid">${ITEMS.map(({ n, title }) => `<li><a href="#h${n}">${n}. ${title}</a></li>`).join("")}</ol></details>
 ${ITEMS.map(item).join("\n")}
 <section><h2>لماذا 42 حديثًا واسمها الأربعون؟</h2><p>عدد أحاديث الكتاب 42 حديثًا، واشتهر باسم الأربعين. جمعها الإمام يحيى بن شرف النووي (ت 676هـ)، وقال في مقدمتها إن كل حديث منها قاعدة عظيمة من قواعد الدين، وإن معظمها في صحيحي البخاري ومسلم.</p></section>
 <section><h2>اقرأ أيضًا</h2><ul class="links"><li><a href="/hadith/">الحديث في تطبيق سُنّة<small>الكتب الستة والأربعون النووية</small></a></li><li><a href="/adhkar/sabah-masa/">أذكار الصباح والمساء<small>من الصحيحين بالتشكيل</small></a></li><li><a href="/quiz/">أسئلة دينية وأجوبتها<small>مع مرجع كل جواب</small></a></li><li><a href="/students/">أدوات طالب العلم<small>مجانية وبلا حساب</small></a></li></ul></section>
