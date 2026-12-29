@@ -1,6 +1,7 @@
 // جداول مكتوبة في صفحات ختمة رمضان وحاسبة الورد والتاريخ الهجري وجدول المراجعة والختمة الجماعية، محسوبة من منطق الأدوات نفسه (assets/khatma.js وhijri.js وhifz-review.js وkhatma-group.js) حتى لا يختلف الجدول عنها.
 // ويكتب ملف المواعيد assets/hijri.ics.
 // الاستعمال: node scripts/build-tables.mjs، و--check للفحص، و--print يطبع صفحة ورقة A4 (تُحوَّل إلى assets/khatma-ramadan-29.pdf).
+import { LINKS } from "./build-ramadan.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FAQ as HIFZ_FAQ, block as hifzBlock } from "./hifz-examples.mjs";
@@ -63,7 +64,9 @@ ${table(30, "ختمة في 30 يومًا: صفحة التوقف بعد كل صل
 ${khatmas}
 <h2>أسئلة عن ختمة رمضان</h2>
 ${qa(RAMADAN_FAQ)}
-<p>للقراءة مع أهلك أو أصحابك: <a href="/khatma/group/">ختمة جماعية توزع الأجزاء برابط واحد</a>.</p></section>`,
+<p>للقراءة مع أهلك أو أصحابك: <a href="/khatma/group/">ختمة جماعية توزع الأجزاء برابط واحد</a>.</p>
+<h2>صفحات رمضان</h2>
+<ul class="links">${LINKS()}</ul></section>`,
   "wird/index.html": `<section class="w read" aria-labelledby="spans"><h2 id="spans">كم صفحة في اليوم لختم القرآن؟</h2>
 ${spans}
 <p>لختمة رمضان <a href="/ramadan/">جدول جاهز على الصلوات الخمس</a> بملف PDF للطباعة.</p>

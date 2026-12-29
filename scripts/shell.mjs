@@ -1,10 +1,15 @@
-// صفحة مقال من القالب المنشور (صفحة «فضل الأذكار»): الرأس والتذييل والعدّاد منه، والباقي من الصفحة. يستعمله build-arbaeen.mjs وbuild-countdown.mjs.
+// صفحة مقال من القالب المنشور (صفحة «فضل الأذكار»): الرأس والتذييل والعدّاد منه، والباقي من الصفحة. يستعمله build-arbaeen.mjs وbuild-countdown.mjs وbuild-ramadan.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { stamp } from "./partner-link.mjs";
 import { STYLE } from "./build-adhkar.mjs";
 
 const root = new URL("..", import.meta.url), BASE = "https://ssunnah.com/";
 const crumb = (position, name, item) => ({ "@type": "ListItem", position, name, item });
+
+/** جدول، أول خانة في كل صف عنوانه. */
+export const table = (caption, heads, rows) => `<table class="plan">${caption && `<caption>${caption}</caption>`}<thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(([h, ...c]) => `<tr><th scope="row">${h}</th>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("\n")}</tbody></table>`;
+/** بطاقة رابط في قائمة. */
+export const link = (href, name, small) => `<li><a href="${href}">${name}<small>${small}</small></a></li>`;
 
 /** page: path، h1، title، desc، lead، parent [رابط، اسم]، name (في المسار)، image، arg (رابط داخل التطبيق)، body، ld وhead وscripts اختيارية. */
 export function render(shell, page) {
