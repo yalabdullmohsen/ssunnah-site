@@ -1,6 +1,6 @@
 // عامل خدمة صغير: الصفحات المزارة والأساسية تعمل بلا إنترنت. لا طرف ثالث.
 // ارفع رقم VERSION عند تغيير هذا الملف أو قائمة CORE ليُحذف الكاش السابق.
-const VERSION = 11;
+const VERSION = 12;
 const CACHE = `sunnah-v${VERSION}`;
 const WAIT_MS = 4000;
 const CORE = [
@@ -26,9 +26,16 @@ const handled = (request) => {
   return url.origin === self.location.origin && !url.pathname.startsWith("/assets/press/") && !/\.(mp4|pdf)$/.test(url.pathname);
 };
 
+// صفحة المقطع ثابتة، وJavaScript يقرأ القيم من عنوان الزائر؛ لا تحفظ اختيار المقطع في مفتاح الكاش.
+const cacheKey = (request) => {
+  const url = new URL(request.url);
+  return url.pathname === "/mushaf/repeat/" ? url.origin + url.pathname : request;
+};
+
 const save = async (request, response) => {
   // جزء # قد يحمل أسماء المشاركين في الختمة الجماعية، فلا يدخل مفتاح الكاش.
-  const key = request.url.includes("#") ? request.url.split("#")[0] : request;
+  const target = cacheKey(request);
+  const key = typeof target === "string" ? target : request.url.includes("#") ? request.url.split("#")[0] : request;
   if (response.ok && response.type === "basic") await (await caches.open(CACHE)).put(key, response.clone());
   return response;
 };
@@ -38,14 +45,15 @@ async function networkFirst(event) {
   const { request } = event;
   const network = fetch(request).then((r) => save(request, r));
   event.waitUntil(network.catch(() => {}));
+  const key = cacheKey(request);
   let timer;
   const slow = new Promise((resolve) => { timer = setTimeout(resolve, WAIT_MS); });
   try {
     const first = await Promise.race([network, slow]);
     if (first) return first;
-    return (await caches.match(request)) || (await network);
+    return (await caches.match(key)) || (await network);
   } catch (error) {
-    const saved = (await caches.match(request)) || (request.mode === "navigate" && (await caches.match("/offline.html")));
+    const saved = (await caches.match(key)) || (request.mode === "navigate" && (await caches.match("/offline.html")));
     if (saved) return saved;
     throw error;
   } finally {
