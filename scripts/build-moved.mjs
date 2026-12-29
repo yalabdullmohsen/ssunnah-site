@@ -39,7 +39,7 @@ const page = (to, name) => `<!doctype html>
 <title>انتقلت الصفحة | سُنّة</title>
 <link rel="canonical" href="https://ssunnah.com${to}">
 <meta http-equiv="refresh" content="0; url=${to}">
-<link rel="stylesheet" href="/assets/site.css?v=17">
+<link rel="stylesheet" href="/assets/site.css?v=18">
 </head>
 <body class="sub">
 <main class="w read"><p>انتقلت الصفحة إلى <a href="${to}">${name}</a>.</p></main>

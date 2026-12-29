@@ -147,7 +147,7 @@ export function render(shell, page) {
   h = swap(h, /<article class="w read">[\s\S]*?<\/article>/, body(page));
   h = swap(h, / aria-current="page"/, "");
   if (page.items.some((x) => x.quran)) h = swap(h, /<\/footer>/, `${TANZIL}</footer>`);
-  const link = `<li><a href="/adhkar/${slug}/"`, nav = h.lastIndexOf(link);
+  const link = `<li><a href="/adhkar/${slug}/"`, nav = h.lastIndexOf(link, h.indexOf("<footer>"));
   if (nav < 0) throw new Error(`القائمة بلا رابط ${slug}`);
   return `${h.slice(0, nav + link.length)} aria-current="page"${h.slice(nav + link.length)}`;
 }

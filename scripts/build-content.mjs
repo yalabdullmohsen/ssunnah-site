@@ -360,7 +360,7 @@ ${og}
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=17">
+<link rel="stylesheet" href="/assets/site.css?v=18">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="sub">
@@ -523,7 +523,7 @@ export function redirects({ people, prophets }) {
 <title>انتقلت الصفحة | سُنّة</title>
 <link rel="canonical" href="${BASE}/prophets/${to}/">
 <meta http-equiv="refresh" content="0; url=/prophets/${to}/">
-<link rel="stylesheet" href="/assets/site.css?v=17">
+<link rel="stylesheet" href="/assets/site.css?v=18">
 </head>
 <body class="sub">
 <main class="w read"><p>انتقلت الصفحة إلى <a href="/prophets/${to}/">قصة ${esc(published.get(to))}</a>.</p></main>
