@@ -37,6 +37,8 @@ for (const f of pages) {
     const id = decodeURIComponent(u.hash.slice(1));
     if (id && !id.includes("=") && t.endsWith(".html") && !read(t).includes(`id="${id}"`)) err(`مرساة مفقودة ${h}`);
   }
+  const bar = html.match(/<div [^>]*\bid="bar"[^>]*>/)?.[0];
+  if (bar && !/role="region" aria-label="[^"]+"/.test(bar)) err("الشريط المثبت خارج معالم الصفحة (role وaria-label)");
   // خارج الفهرسة: التحويلات وصفحتا 404 والانقطاع وأدوات التضمين.
   if (/http-equiv="refresh"/.test(html) || /name="robots" content="[^"]*noindex/.test(html) || path === "/404.html" || path === "/offline.html") continue;
   indexable.add(BASE + path);

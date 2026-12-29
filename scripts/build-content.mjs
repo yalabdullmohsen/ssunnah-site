@@ -360,6 +360,7 @@ ${og}
 <link rel="manifest" href="/manifest.webmanifest">
 <script defer src="/assets/pwa.js"></script>
 <link rel="preload" href="/assets/cairo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/cairo-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=18">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head>
@@ -380,7 +381,7 @@ ${plain(body)}
 ${tool ? `${toolsNav(path)}\n` : ""}${sectionNav(section, wide || tool || path === FADL ? HUB_SECTIONS : SECTIONS)}
 </main>
 ${tanzil ? T.footer.replace("</footer>", () => `${TANZIL}</footer>`) : T.footer}
-<div class="bar" id="bar"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
+<div class="bar" id="bar" role="region" aria-label="تنزيل التطبيق"><span><b>سُنّة</b> مجاني بلا إعلانات</span><a class="btn sm" href="https://apps.apple.com/app/id6791255718">حمّل التطبيق</a></div>
 ${BEACON}
 </body>
 </html>
