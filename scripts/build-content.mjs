@@ -9,6 +9,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences, skeleton, noBasmala } from "./verse-match.mjs";
 import { buildDiscovery } from "./build-discovery.mjs";
+import { placeSeason } from "./build-ramadan.mjs";
 import { buildMushaf, where, whereSection } from "./build-mushaf.mjs";
 import { buildAdhkar } from "./build-adhkar.mjs";
 import { ungraded } from "./grades.mjs";
@@ -586,6 +587,7 @@ export function build(dataDir) {
   writeFileSync(llms, readFileSync(llms, "utf8").replace(/\n*<!--content:start-->[\s\S]*<!--content:end-->\n/, "").trimEnd() + "\n" + block);
   buildMushaf();
   buildAdhkar();
+  placeSeason();
   buildDiscovery(ROOT);
   return { data, pages, moved };
 }

@@ -38,7 +38,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) build({
   path: "ramadan/countdown/", h1: `كم باقي على رمضان ${G}؟`, title: `كم باقي على رمضان ${G}؟ العدّاد والتقويم | سُنّة`,
   desc: `أول رمضان ${Y} يوم ${day(first)} بتقويم أم القرى. عدّاد الأيام الباقية يتجدد كل يوم، وتقويم الشهر بالميلادي، وموعد عيد الفطر.`,
   lead: `عدّاد الأيام الباقية على أول رمضان ${Y} هـ، وتقويم الشهر بالميلادي.`,
-  parent: ["/ramadan/", "ختمة رمضان"], name: "كم باقي على رمضان؟", image: "og-hijri.jpg", arg: "daily-wird", body,
+  parent: ["/ramadan/", "ختمة رمضان"], name: "كم باقي على رمضان؟", image: "og-countdown.jpg", arg: "daily-wird", body,
   ld: [{ "@type": "FAQPage", mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) }],
   head: "\n<style>.now{font-size:clamp(1.8rem,7vw,2.8rem);font-weight:700;line-height:1.5;color:var(--green)}.now:empty{display:none}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}</style>",
   scripts: '\n<script src="/assets/hijri.js"></script>',

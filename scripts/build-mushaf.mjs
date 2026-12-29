@@ -45,7 +45,7 @@ const body = `<article class="w read">
 <section aria-labelledby="juz"><h2 id="juz">فهرس الأجزاء</h2><div class="tw"><table class="plan"><caption>بداية كل جزء من الأجزاء الثلاثين</caption>${head("الجزء", "يبدأ من سورة", "الصفحة")}
 <tbody>${juzRows.join("\n")}</tbody></table></div></section>
 <section><h2>أسئلة عن فهرس القرآن</h2>${FAQ.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("\n")}</section>
-<section><h2>رتّب وردك</h2><ul class="links"><li><a href="/wird/">كم صفحة تقرأ يوميًا<small>جدول وحاسبة لأي مدة</small></a></li><li><a href="/ramadan/">ختمة رمضان<small>صفحات كل يوم على الصلوات الخمس</small></a></li><li><a href="/hifz-review/">جدول المراجعة<small>جدول يومي موزع على محفوظك</small></a></li><li><a href="/khatma/group/">ختمة جماعية<small>توزيع الأجزاء على مجموعة برابط</small></a></li></ul></section>
+<section><h2>رتّب وردك</h2><ul class="links"><li><a href="/wird/">كم صفحة تقرأ يوميًا<small>جدول وحاسبة لأي مدة</small></a></li><li><a href="/ramadan/">ختمة رمضان<small>صفحات كل يوم على الصلوات الخمس</small></a></li><li><a href="/hifz-review/">جدول المراجعة<small>جدول يومي موزع على محفوظك</small></a></li><li><a href="/khatma/group/">ختمة جماعية<small>توزيع الأجزاء على مجموعة برابط</small></a></li><li><a href="/khatma/dua/">دعاء ختم القرآن<small>ماذا ورد فيه، وفي كم يُختم</small></a></li></ul></section>
 <p class="src">أرقام الصفحات والأجزاء من مصحف المدينة برواية حفص عن عاصم، طبعة 1441هـ. وقد تنتقل آيات قليلة إلى صفحة مجاورة في الطبعات الأقدم.</p>
 <aside class="cta"><p>المصحف كاملًا في تطبيق سُنّة للآيفون والآيباد، مجاني.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>
 </article>`;

@@ -21,6 +21,9 @@ for (const [i, page] of PAGES.entries()) {
   assert.ok(html.includes(`<title>${page.title}</title>`) && html.includes(`content="${page.desc}"`), page.path);
   for (const f of ["sitemap.xml", "llms.txt", "ramadan/index.html", "ramadan/countdown/index.html"]) assert.ok(read(f).includes(`/${page.path}`), `${page.path} غائبة عن ${f}`);
 }
+// صورة المشاركة باسم الصفحة نفسها: كانت الصفحات الخمس تظهر عند إرسالها بصورة «خطة ختمة رمضان».
+const images = ["ramadan/", "ramadan/countdown/", ...PAGES.map((p) => p.path)].map((p) => read(`${p}index.html`).match(/og:image" content="[^"]*\/(assets\/[^"]+)"/)[1]);
+assert.equal(new Set(images).size, images.length, `صورة مشاركة مكررة: ${images}`);
 // الليلة تسبق نهارها: ليلة 21 تبدأ من مغرب يوم 20.
 const qadr = read("ramadan/laylat-al-qadr/index.html");
 for (const n of [21, 23, 25, 27, 29]) {
