@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SURAHS } from "./build-mushaf.mjs";
 import { LESSONS_HELD } from "./build-content.mjs";
+import { surahTitle } from "./surah-asbab.mjs";
 import { MAQASID, TEMPLATED_THEMES, maqsudSection, patchPage } from "./surah-maqasid.mjs";
 const read = (n) => readFileSync(new URL(`../quran/surah-stories/${n}/index.html`, import.meta.url), "utf8");
 assert.equal(Object.keys(MAQASID).length, 101);
@@ -16,7 +17,7 @@ SURAHS.forEach(([name], i) => {
   descs.set(desc, n);
   // السؤال الأكثر بحثًا: العنوان والقسم الأول يجيبان عنه، والوصف يبدأ بالجواب نفسه.
   const why = html.match(new RegExp(`<h2>لماذا سُمّيت سورة ${name} بهذا الاسم؟</h2><p>(.*?)</p>`))?.[1];
-  assert.ok(why && html.includes(`<title>سبب تسمية سورة ${name}، والجزء والصفحة`) && desc.startsWith(`سورة ${name}: ${why.replace(/[.،]?$/, "")}`), `سبب التسمية ${name}`);
+  assert.ok(why && html.includes(`<title>${surahTitle(n, name)} |`) && desc.startsWith(`سورة ${name}: ${why.replace(/[.،]?$/, "")}`), `سبب التسمية ${name}`);
   const list = html.match(/<h2>موضوعاتها<\/h2><ul>(.*?)<\/ul>/)?.[1].replace(/<\/li><li>/g, "، ").replace(/<[^>]+>/g, "");
   if (!MAQASID[n]) {
     assert.ok(list && !TEMPLATED_THEMES.includes(list) && !themes.has(list), `موضوعات ${name} مكررة أو قالبية`);

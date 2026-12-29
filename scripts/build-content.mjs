@@ -14,6 +14,7 @@ import { buildAdhkar } from "./build-adhkar.mjs";
 import { ungraded } from "./grades.mjs";
 import { fixTafsir, braceVerses } from "./tafsir-fixes.mjs";
 import { MAQASID, maqsudSection } from "./surah-maqasid.mjs";
+import { asbabSection, surahTitle } from "./surah-asbab.mjs";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const BASE = "https://ssunnah.com";
@@ -430,11 +431,12 @@ export function render({ surahs, people, prophets, quiz, fadl, challenge }) {
     const prev = surahs[i - 1], next = surahs[i + 1];
     add({
       path: sPath(s), section: sCrumb[0], deep: `quran/surah-stories/${s.number}`, crumbs: [sCrumb],
-      title: titled(`سبب تسمية سورة ${s.name}، والجزء والصفحة`),
+      title: titled(surahTitle(s.number, s.name)),
       desc: surahDesc(s),
       h1: `سورة ${s.name}`, lead: `سورة ${KIND[s.revelationPlace]} · عدد آياتها ${s.ayahCount} · ترتيبها ${s.number}`,
       body:
         block(`لماذا سُمّيت سورة ${s.name} بهذا الاسم؟`, `<p>${esc(s.namingReason)}</p>`) +
+        asbabSection(s.number, s.name) +
         (MAQASID[s.number] ? `${maqsudSection(s.number)}\n` : block("موضوعاتها", s.mainThemes.length ? list(s.mainThemes) : "")) +
         block("قصص وردت فيها", s.mainStories.length ? list(s.mainStories) : "") +
         block("دروس منها", lessons.length ? list(lessons) : "") +
