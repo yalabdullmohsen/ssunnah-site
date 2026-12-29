@@ -39,6 +39,10 @@ for (const f of pages) {
   }
   const bar = html.match(/<div [^>]*\bid="bar"[^>]*>/)?.[0];
   if (bar && !/role="region" aria-label="[^"]+"/.test(bar)) err("الشريط المثبت خارج معالم الصفحة (role وaria-label)");
+  if (path === "/press/" || path === "/press/en/") {
+    const expectedBarLabel = path === "/press/en/" ? "Download the app" : "تنزيل التطبيق";
+    if (!bar?.includes(`aria-label="${expectedBarLabel}"`)) err("لغة عنوان شريط التنزيل");
+  }
   // خارج الفهرسة: التحويلات وصفحتا 404 والانقطاع وأدوات التضمين.
   if (/http-equiv="refresh"/.test(html) || /name="robots" content="[^"]*noindex/.test(html) || path === "/404.html" || path === "/offline.html") continue;
   indexable.add(BASE + path);
