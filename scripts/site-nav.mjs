@@ -9,7 +9,7 @@ export const GROUPS = [
   ["الصلاة والأذكار", [["/prayer-times/", "مواقيت الصلاة"], ["/prayer-times/widget/", "وقت الصلاة على الشاشة"], ["/prayer-method/", "طرق حساب المواقيت"], ["/hijri/", "التقويم الهجري"], ["/adhkar/", "الأذكار والمسبحة"], ["/adhkar/sabah-masa/", "أذكار الصباح والمساء"], ["/adhkar/nawm/", "أذكار النوم"], ["/adhkar/baad-salah/", "أذكار بعد الصلاة"], ["/adhkar/fadl/", "فضل الأذكار"]]],
   ["العلم", [["/hadith/", "الحديث"], ["/arbaeen-nawawi/", "الأربعون النووية"], ["/prophets/", "قصص الأنبياء"], ["/quiz/", "أسئلة دينية وأجوبتها"], ["/lessons/", "دروس الكويت"], ["/lessons/add/", "أضف درسًا أو حلقة"], ["/students/", "أدوات طالب العلم"]]],
   ["أدوات وميزات", [["/features/", "كل الميزات"], ["/features/zakat/", "حاسبة الزكاة"], ["/features/mawarith/", "حاسبة المواريث"], ["/features/siri/", "أوامر Siri"], ["/game/", "لعبة سؤال وجواب"], ["/embed/", "أدوات لموقعك"]]],
-  ["عن سُنّة", [["/download/", "تنزيل التطبيق"], ["/releases/", "سجل التحديثات"], ["/free/", "المجاني وبلا إنترنت"], ["/android/", "أندرويد"], ["/sources/", "المصادر"], ["/corrections/", "الأخطاء والتصحيح"], ["/partners/", "التعاون"], ["/press/", "المركز الإعلامي"]]],
+  ["عن سُنّة", [["/download/", "تنزيل التطبيق"], ["/releases/", "سجل التحديثات"], ["/free/", "المجاني وبلا إنترنت"], ["/android/", "الموقع على أندرويد"], ["/sources/", "المصادر"], ["/corrections/", "الأخطاء والتصحيح"], ["/partners/", "التعاون"], ["/press/", "المركز الإعلامي"]]],
 ];
 export const NAV = `<details class="w dir"><summary>كل صفحات سُنّة</summary><nav aria-label="كل صفحات سُنّة">${GROUPS.map(([g, items]) =>
   `<div><b>${g}</b><ul>${items.map(([h, n]) => `<li><a href="${h}">${n}</a></li>`).join("")}</ul></div>`).join("")}</nav></details>`;
