@@ -25,6 +25,12 @@
             "/": "/mushaf/"
           },
           {
+            "/": "/mushaf/repeat"
+          },
+          {
+            "/": "/mushaf/repeat/"
+          },
+          {
             "/": "/hadith"
           },
           {

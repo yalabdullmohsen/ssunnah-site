@@ -8,8 +8,9 @@ export const BEACON = `<script defer src="https://static.cloudflareinsights.com/
 const root = new URL("..", import.meta.url);
 
 // بلا عدّاد: أدوات التضمين (تُعرض في مواقع الآخرين)، وصفحة الانقطاع،
-// وصفحتان تحمل روابطهما أسماء أو محفوظًا بعد # وتَعِدان ألا يصل ذلك إلى أحد.
-const EXCLUDED = /^(embed\/.+\/index\.html|offline\.html|khatma\/group\/index\.html|hifz-review\/index\.html)$/;
+// وصفحتان تحمل روابطهما أسماء أو محفوظًا بعد # وتَعِدان ألا يصل ذلك إلى أحد،
+// وصفحة تمرين المقطع التي تحمل روابطها السورة والآيات.
+const EXCLUDED = /^(embed\/.+\/index\.html|offline\.html|khatma\/group\/index\.html|hifz-review\/index\.html|mushaf\/repeat\/index\.html)$/;
 const isStub = (html) => html.includes('http-equiv="refresh"');
 export const counted = (file, html) => !EXCLUDED.test(file) && !isStub(html);
 
