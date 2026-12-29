@@ -36,11 +36,14 @@ const get = async (path, extra) => {
   return { handled: Boolean(answer), body: out?.body, settled: () => Promise.all(waits) };
 };
 
+const rangeA = "/mushaf/repeat/?surah=2&from=1&to=5&times=3";
+const rangeB = "/mushaf/repeat/?surah=114&from=1&to=6&times=7&example=synthetic";
 stores.set("sunnah-v0", new Map()); stores.set("other", new Map());
+stores.set("sunnah-v11", new Map([[key(rangeA), response("قديم")]]));
 await lifecycle("install");
 await lifecycle("activate");
 assert.ok(skipped && claimed);
-assert.deepEqual([...stores.keys()].sort(), ["other", "sunnah-v11"], "يُحذف كاش الموقع القديم فقط");
+assert.deepEqual([...stores.keys()].sort(), ["other", "sunnah-v12"], "يُحذف كاش الموقع القديم فقط");
 
 // الشبكة أولًا: المحفوظ لا يسبق الجديد.
 network = async () => response("جديد");
@@ -67,13 +70,37 @@ assert.equal(await caches.match("/x/"), undefined);
 await (await get("/khatma/group/#g=names")).settled();
 assert.ok(![...stores.values()].some((m) => [...m.keys()].some((k) => k.includes("#"))), "جزء # دخل الكاش");
 
+// رابط تكرار المقطع: الطلب الأصلي يصل الشبكة، لكن لا تحفظ قيمه في الكاش.
+const fetched = [];
+network = async (r) => { fetched.push(r.url); return response("صفحة المقطع"); };
+for (const range of [rangeA, rangeB]) {
+  const loaded = await get(range); await loaded.settled();
+  assert.equal(loaded.body, "صفحة المقطع");
+}
+assert.deepEqual(fetched, [key(rangeA), key(rangeB)]);
+const rangeKeys = [...stores.values()].flatMap((m) => [...m.keys()]).filter((u) => new URL(u).pathname === "/mushaf/repeat/");
+assert.deepEqual(rangeKeys, [key("/mushaf/repeat/")], "لا تحفظ قيم المقطع في الكاش");
+assert.equal(await caches.match(rangeA), undefined);
+assert.equal(await caches.match(rangeB), undefined);
+network = async () => { throw new TypeError("offline"); };
+assert.equal((await get(rangeA)).body, "صفحة المقطع");
+assert.equal((await get(rangeB)).body, "صفحة المقطع");
+assert.equal((await get("/mushaf/repeat/?surah=1&from=1&to=7&times=3")).body, "صفحة المقطع");
+// العناوين ذات القيم في المسارات الأخرى تبقى مفاتيح مستقلة.
+network = async (r) => response(new URL(r.url).search);
+for (const q of ["?example=one", "?example=two"]) await (await get("/quiz/" + q)).settled();
+network = async () => { throw new TypeError("offline"); };
+assert.equal((await get("/quiz/?example=one")).body, "?example=one");
+assert.equal((await get("/quiz/?example=two")).body, "?example=two");
+assert.equal((await get("/quiz/?example=three")).body, "مسبق /offline.html");
+
 // ما لا يُعترض.
 network = async () => response("جديد");
 for (const [path, extra] of [["https://apps.apple.com/app/id1", {}], ["/assets/clip-verse.mp4?v=2", {}], ["/assets/press/poster-A4.pdf", {}], ["/assets/press/x.jpg", {}], ["/quiz/", { method: "POST" }], ["/a.png", { headers: new Map([["range", "bytes=0-1"]]) }]])
   assert.equal((await get(path, extra)).handled, false, `يجب ألا يُعترض ${path}`);
 
 // كل أصل محلي تحتاجه الصفحات الأساسية مخزَّن مسبقًا بعنوانه نفسه.
-const core = [...stores.get("sunnah-v11").keys()];
+const core = [...stores.get("sunnah-v12").keys()];
 for (const page of ["/", "/ramadan/", "/quiz/", "/wird/", "/offline.html"]) {
   const file = page.endsWith("/") ? `${page}index.html` : page;
   const html = read(file);
