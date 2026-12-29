@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FAQ as HIFZ_FAQ, block as hifzBlock } from "./hifz-examples.mjs";
 import { FAQ as GROUP_FAQ, block as groupBlock } from "./group-examples.mjs";
-import { FAQ as HIJRI_FAQ, block as hijriBlock, ics, countdown } from "./hijri-dates.mjs";
+import { FAQ as HIJRI_FAQ, block as hijriBlock, ics, countdown, MORE } from "./hijri-dates.mjs";
 await import("../assets/khatma.js");
 const K = globalThis.Khatma, PRAYERS = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"];
 const root = new URL("..", import.meta.url);
@@ -78,7 +78,8 @@ const faqLd = (faq) => `<script type="application/ld+json">${JSON.stringify({ "@
 // أنماط الجدول هنا لا في site.css لأن خمس صفحات فقط تستعملها.
 const style = "<style>.tw{overflow-x:auto;margin-bottom:16px}.plan{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.plan caption{text-align:start;color:var(--soft);padding-bottom:8px}.plan th,.plan td{border:1px solid var(--line);padding:8px 4px;overflow-wrap:normal}.plan thead th{background:var(--surface);color:var(--green)}@media(max-width:480px){.plan th,.plan td{font-size:.92rem}}</style>";
 const NOW = "<style>.now{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:700;line-height:1.5}.now:empty{display:none}@media print{.left{display:none}}</style>";
-const LEFT = `<section class="w read left" aria-labelledby="t-left">${countdown}</section>`;
+const LEFT = `<section class="w read left" aria-labelledby="t-left">${countdown}
+${MORE}</section>`;
 const HEADS = { "ramadan/index.html": `${style}\n${NOW}\n${faqLd(RAMADAN_FAQ)}`, "wird/index.html": `${style}\n${faqLd(FAQ)}`, "hijri/index.html": `${style}\n${faqLd(HIJRI_FAQ)}`, "hifz-review/index.html": `${style}\n${faqLd(HIFZ_FAQ)}`, "khatma/group/index.html": `${style}\n<style>@media print{.examples{display:none!important}}</style>\n${faqLd(GROUP_FAQ)}` };
 
 const between = (html, name, block, anchor) => {
