@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { pageUrl, select } from "./indexnow.mjs";
+import { essence, pageUrl, select } from "./indexnow.mjs";
 const root = new URL("..", import.meta.url), sitemap = readFileSync(new URL("sitemap.xml", root), "utf8");
 assert.equal(pageUrl("index.html"), "https://ssunnah.com/");
 assert.equal(pageUrl("prayer-times/widget/index.html"), "https://ssunnah.com/prayer-times/widget/");
@@ -8,6 +8,9 @@ const all = select(sitemap, null);
 assert.equal(new Set(all).size, all.length);
 for (const u of all) assert.ok(existsSync(new URL(`.${new URL(u).pathname}index.html`, root)), u);
 assert.deepEqual(select(sitemap, ["index.html", "sw.js", "embed/hijri/index.html", "404.html"]), ["https://ssunnah.com/"], "ما ليس في الخريطة لا يُرسل");
+const page = (h, m, f) => `<title>ع</title><meta name="description" content="و"><header>${h}</header><main id="main">${m}</main><footer>${f}</footer>`;
+assert.equal(essence(page("1", "م", "1")), essence(page("2", "م", "2")), "الترويسة والذيل لا يستدعيان إبلاغًا");
+assert.notEqual(essence(page("1", "م", "1")), essence(page("1", "ن", "1")));
 const key = readFileSync(new URL("scripts/indexnow.mjs", root), "utf8").match(/KEY = "([^"]+)"/)[1];
 assert.equal(readFileSync(new URL(`${key}.txt`, root), "utf8").trim(), key);
 console.log(`indexnow: ${all.length} صفحة`);

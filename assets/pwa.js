@@ -30,6 +30,35 @@ const APP_LINKS = false; // حتى يُجرَّب على آيفون بالتطب
   box.append(row);
 })();
 
+// زر التنزيل بحسب الجهاز: على أندرويد طريقة إضافة الموقع إلى الشاشة (لا تطبيق له)، وعلى الحاسوب صفحة التنزيل وفيها رمز QR.
+(() => {
+  if (typeof document === "undefined" || document.documentElement.lang !== "ar" || document.body.classList.contains("widget-guide")) return;
+  const store = 'a.btn[href^="https://apps.apple.com/app/id6791255718"]';
+  if (/Android/i.test(navigator.userAgent)) {
+    document.querySelectorAll(store).forEach((a) => {
+      a.href = "/android/#home-screen";
+      a.textContent = a.closest(".bar") ? "الطريقة" : a.closest(".top") ? "أضف الموقع" : "أضف الموقع إلى شاشتك";
+    });
+    const span = document.querySelector("#bar span");
+    if (span) span.textContent = "أضف موقع سُنّة إلى شاشتك";
+  } else if (matchMedia("(min-width:900px) and (pointer:fine)").matches && !navigator.maxTouchPoints && location.pathname !== "/download/") {
+    const top = document.querySelector(`.top ${store}`);
+    if (top) top.href = "/download/";
+  }
+})();
+
+// إغلاق شريط التحميل يبقى طوال الزيارة، ولا يُرسل شيء.
+(() => {
+  if (typeof document === "undefined") return;
+  const bar = document.getElementById("bar"), x = bar && bar.querySelector(".x");
+  if (!x) return;
+  try { bar.hidden = sessionStorage.getItem("bar") === "off"; } catch { /* التخزين مغلق */ }
+  x.addEventListener("click", () => {
+    bar.hidden = true;
+    try { sessionStorage.setItem("bar", "off"); } catch { /* التخزين مغلق */ }
+  });
+})();
+
 // شريط التحميل أسفل الشاشة في الصفحات الفرعية: يظهر بعد تجاوز الترويسة ويختفي عند الخاتمة.
 (() => {
   if (typeof document === "undefined" || !document.body.classList.contains("sub") || !("IntersectionObserver" in window)) return;

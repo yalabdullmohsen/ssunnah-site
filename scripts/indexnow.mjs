@@ -16,6 +16,9 @@ export const select = (sitemap, changed) => {
   return all.filter((u) => urls.has(u));
 };
 
+/** ما يهم محرك البحث: العنوان والوصف ومتن الصفحة. تغيّر الترويسة والذيل ورقم الأنماط وحدها لا يُبلَّغ. */
+export const essence = (html) => [/<title>.*?<\/title>/, /<meta name="description"[^>]*>/, /<main[\s\S]*<\/main>/].map((re) => html.match(re)?.[0] ?? "").join("\n");
+
 /** ينتظر حتى تصير الخريطة الحية هي خريطة هذا الالتزام، فلا يُرسل رابط قبل نشره. */
 async function published(sitemap) {
   for (let i = 0; i < 30; i++) {
@@ -30,7 +33,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), base = args.find((a) => !a.startsWith("--"));
   if (!base && !args.includes("--all")) throw new Error("حدّد --all أو الالتزام السابق");
   const sitemap = read("sitemap.xml");
-  const changed = args.includes("--all") ? null : execFileSync("git", ["-C", root, "diff", "--name-only", base, "HEAD"], { encoding: "utf8" }).trim().split("\n");
+  const git = (...a) => execFileSync("git", ["-C", root, ...a], { encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] });
+  const before = (f) => { try { return git("show", `${base}:${f}`); } catch { return ""; } };
+  const changed = args.includes("--all") ? null : git("diff", "--name-only", "--diff-filter=d", base, "HEAD").trim().split("\n")
+    .filter((f) => f.endsWith("index.html") && essence(before(f)) !== essence(read(f)));
   const urlList = select(sitemap, changed);
   console.log(`صفحات للإبلاغ: ${urlList.length}`);
   if (urlList.length && !args.includes("--dry")) {
