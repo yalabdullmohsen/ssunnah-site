@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // صفحة لكل مقطع منشور من مقاطع سُنّة: /videos/<slug>/، وصفحة تجمعها /videos/، وخريطة sitemap-videos.xml. لا يُنشأ شيء ما دام scripts/videos.json فارغًا.
 // المقطع في الملف: { "slug", "title", "desc", "sec", "says": ["ما يظهر مكتوبًا في المقطع"], "text": "شرح قصير", "link": ["/ramadan/", "اسم الصفحة"], "sources": [{ "on": "youtube|tiktok|instagram", "id", "date": "2027-01-01T17:00:00+03:00" }] }
-// أول مصدر هو المشغّل. الصورة assets/videos/<slug>.jpg (540×960). وإن وُجد assets/videos/<slug>.mp4 عُرض ملفنا بدل مشغّل المنصة.
+// المشغّل ملفنا assets/videos/<slug>.mp4 وهو الأفضل، وإن غاب فيوتيوب. تيك توك وإنستغرام رابطان فقط: مشغّل تيك توك أعطى خطأ داخل الصفحات (30-12-2026). الصورة assets/videos/<slug>.jpg (540×960).
 // النص الشرعي في says وtext لا يُكتب إلا بنصه ومصدره وبعد موافقة المالك.
 // الاستعمال: node scripts/build-videos.mjs ثم node scripts/site-nav.mjs (يضيف «مقاطع سُنّة» إلى ذيل كل صفحة) ثم node scripts/build-mushaf.mjs ثم node scripts/build-discovery.mjs
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -12,30 +12,31 @@ const root = new URL("..", import.meta.url), BASE = "https://ssunnah.com/", chec
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const NAME = { youtube: "يوتيوب", tiktok: "تيك توك", instagram: "إنستغرام" };
 const WATCH = { youtube: (id) => `https://www.youtube.com/shorts/${id}`, tiktok: (id) => `https://www.tiktok.com/@sunnah.app/video/${id}`, instagram: (id) => `https://www.instagram.com/reel/${id}/` };
-const EMBED = { youtube: (id) => `https://www.youtube-nocookie.com/embed/${id}`, tiktok: (id) => `https://www.tiktok.com/player/v1/${id}`, instagram: (id) => `https://www.instagram.com/reel/${id}/embed/` };
+const tube = (c) => { const s = c.sources.find((x) => x.on === "youtube"); if (!s) throw new Error(`لا مشغّل لمقطع ${c.slug}: ضع assets/videos/${c.slug}.mp4`); return s.id; };
+const embed = (c) => `https://www.youtube-nocookie.com/embed/${tube(c)}`;
 const HEAD = `
 <style>.vbox{width:min(100%,20rem);aspect-ratio:9/16;margin:0 auto 12px;border-radius:20px;overflow:hidden;background:#111}.vbox img,.vbox video,.vbox iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}
 .vplay{position:relative;display:block;height:100%}.vplay b{position:absolute;inset-inline:16px;bottom:24px;min-height:48px;display:grid;place-items:center;border-radius:999px;background:#fff;color:#111}.vplay:focus-visible{outline:3px solid #fff;outline-offset:-6px}.vnote{text-align:center}</style>`;
-// مشغّل المنصة لا يُحمَّل إلا بعد الضغط، فمن يفتح الصفحة لا يتصل بغير موقعنا.
+// مشغّل يوتيوب لا يُحمَّل إلا بعد الضغط، فمن يفتح الصفحة لا يتصل بغير موقعنا.
 const PLAY = `<script>document.querySelector("a.vplay").addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src=this.dataset.embed;f.title=this.dataset.title;f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";this.replaceWith(f);f.focus()})</script>`;
 const first = (c) => c.sources.map((s) => s.date).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
 const own = (c, base = root) => existsSync(new URL(`assets/videos/${c.slug}.mp4`, base)) && `assets/videos/${c.slug}.mp4`;
 
 /** صفحة المقطع لقالب shell.mjs. */
 export function page(c, base = root) {
-  const [src] = c.sources, file = own(c, base), thumb = `videos/${c.slug}.jpg`, t = esc(c.title);
+  const file = own(c, base), thumb = `videos/${c.slug}.jpg`, t = esc(c.title);
   const player = file
     ? `<div class="vbox"><video controls playsinline preload="metadata" width="540" height="960" poster="/assets/${thumb}" aria-label="${t}"><source src="/${file}" type="video/mp4"></video></div>`
-    : `<div class="vbox"><a class="vplay" href="${WATCH[src.on](src.id)}" rel="noopener" data-embed="${EMBED[src.on](src.id)}?autoplay=1&amp;rel=0" data-title="${t}"><img src="/assets/${thumb}" width="540" height="960" alt="${t}"><b>شغّل المقطع</b></a></div>
-<p class="vnote">مدته ${c.sec} ثانية. عند الضغط يعمل من مشغّل ${NAME[src.on]} وتسري عليه سياسة خصوصيته.</p>`;
+    : `<div class="vbox"><a class="vplay" href="${WATCH.youtube(tube(c))}" rel="noopener" data-embed="${embed(c)}?autoplay=1&amp;rel=0" data-title="${t}"><img src="/assets/${thumb}" width="540" height="960" alt="${t}"><b>شغّل المقطع</b></a></div>
+<p class="vnote">مدته ${c.sec} ثانية. عند الضغط يعمل من مشغّل يوتيوب وتسري عليه سياسة خصوصيته.</p>`;
   return {
     path: `videos/${c.slug}/`, h1: t, title: `${t} | سُنّة`, desc: esc(c.desc), lead: esc(c.desc), parent: ["/videos/", "المقاطع"], name: t, image: thumb, arg: "home", head: HEAD, scripts: file ? "" : `\n${PLAY}`,
     body: `${player}
-<section><h2>ما في المقطع</h2><ol>${c.says.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${c.text ? `<p>${esc(c.text)}</p>` : ""}</section>
+<section><h2>ما في المقطع</h2><ol>${c.says.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${c.text ? `<p>${esc(c.text)}</p>` : ""}<p>المقطع في ${c.sources.map((s) => `<a href="${WATCH[s.on](s.id)}" rel="noopener">${NAME[s.on]}</a>`).join(" · ")}</p></section>
 <section><h2>اقرأ أيضًا</h2><ul class="links">${link(c.link[0], esc(c.link[1]), "الصفحة التي يتحدث عنها المقطع")}${link("/videos/", "كل المقاطع", "مقاطع سُنّة القصيرة")}</ul></section>
 <aside class="cta"><p>المصحف ومواقيت الصلاة والأذكار في تطبيق سُنّة للآيفون والآيباد، مجانًا.</p><a class="btn" href="https://apps.apple.com/app/id6791255718">نزّل من App Store</a></aside>`,
     ld: [{ "@type": "VideoObject", name: c.title, description: c.desc, thumbnailUrl: [`${BASE}assets/${thumb}`], uploadDate: first(c), duration: `PT${c.sec}S`, inLanguage: "ar",
-      ...(file ? { contentUrl: BASE + file } : { embedUrl: EMBED[src.on](src.id) }), sameAs: c.sources.map((s) => WATCH[s.on](s.id)), mainEntityOfPage: `${BASE}videos/${c.slug}/` }],
+      ...(file ? { contentUrl: BASE + file } : { embedUrl: embed(c) }), sameAs: c.sources.map((s) => WATCH[s.on](s.id)), mainEntityOfPage: `${BASE}videos/${c.slug}/` }],
   };
 }
 const hub = (clips) => ({
@@ -45,7 +46,7 @@ const hub = (clips) => ({
 });
 export const videoMap = (clips, base = root) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${clips.map((c) => `  <url><loc>${BASE}videos/${c.slug}/</loc><video:video><video:thumbnail_loc>${BASE}assets/videos/${c.slug}.jpg</video:thumbnail_loc><video:title>${esc(c.title)}</video:title><video:description>${esc(c.desc)}</video:description>${own(c, base) ? `<video:content_loc>${BASE}${own(c, base)}</video:content_loc>` : `<video:player_loc>${EMBED[c.sources[0].on](c.sources[0].id)}</video:player_loc>`}<video:duration>${c.sec}</video:duration><video:publication_date>${first(c)}</video:publication_date></video:video></url>`).join("\n")}
+${clips.map((c) => `  <url><loc>${BASE}videos/${c.slug}/</loc><video:video><video:thumbnail_loc>${BASE}assets/videos/${c.slug}.jpg</video:thumbnail_loc><video:title>${esc(c.title)}</video:title><video:description>${esc(c.desc)}</video:description>${own(c, base) ? `<video:content_loc>${BASE}${own(c, base)}</video:content_loc>` : `<video:player_loc>${embed(c)}</video:player_loc>`}<video:duration>${c.sec}</video:duration><video:publication_date>${first(c)}</video:publication_date></video:video></url>`).join("\n")}
 </urlset>
 `;
 
