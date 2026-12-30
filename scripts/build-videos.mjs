@@ -6,6 +6,7 @@
 // الاستعمال: node scripts/build-videos.mjs ثم node scripts/site-nav.mjs (يضيف «مقاطع سُنّة» إلى ذيل كل صفحة) ثم node scripts/build-mushaf.mjs ثم node scripts/build-discovery.mjs
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { sitemapDates, utcDay, updateLastmodWorktree } from "./lastmod.mjs";
 import { build, link } from "./shell.mjs";
 
 const root = new URL("..", import.meta.url), BASE = "https://ssunnah.com/", check = process.argv.includes("--check");
@@ -61,9 +62,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const c of clips) if (!existsSync(new URL(`assets/videos/${c.slug}.jpg`, root))) throw new Error(`صورة المقطع ناقصة: assets/videos/${c.slug}.jpg`);
     for (const p of [hub(clips), ...clips.map((c) => page(c))]) build(p, "scripts/build-videos.mjs");
     put("sitemap-videos.xml", videoMap(clips));
-    const day = (d) => new Date(Date.parse(d) + 3 * 36e5).toISOString().slice(0, 10), newest = clips.map((c) => day(first(c))).sort().at(-1);
-    const rows = [["videos/", newest], ...clips.map((c) => [`videos/${c.slug}/`, day(first(c))])].map(([p, d]) => `  <url><loc>${BASE}${p}</loc><lastmod>${d}</lastmod></url>\n`).join("");
-    put("sitemap.xml", readFileSync(new URL("sitemap.xml", root), "utf8").replace(/  <url><loc>https:\/\/ssunnah\.com\/videos\/.*\n/g, "").replace("</urlset>", `${rows}</urlset>`));
+    const map = readFileSync(new URL("sitemap.xml", root), "utf8"), dates = sitemapDates(map);
+    const rows = ["videos/", ...clips.map(c => `videos/${c.slug}/`)].map(p => `  <url><loc>${BASE}${p}</loc><lastmod>${dates.get(BASE + p) ?? utcDay()}</lastmod></url>\n`).join("");
+    put("sitemap.xml", map.replace(/  <url><loc>https:\/\/ssunnah\.com\/videos\/.*\n/g, "").replace("</urlset>", `${rows}</urlset>`));
+    if (!check) updateLastmodWorktree();
     const robots = readFileSync(new URL("robots.txt", root), "utf8"), line = `Sitemap: ${BASE}sitemap-videos.xml\n`;
     put("robots.txt", robots.includes(line) ? robots : `${robots.trimEnd()}\n${line}`);
   }
