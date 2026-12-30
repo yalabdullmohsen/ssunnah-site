@@ -68,6 +68,8 @@ export function render(shell) {
   h = swap(h, /<meta property="og:url" content=".*?">/, `<meta property="og:url" content="${url}">`);
   h = swap(h, /<meta property="og:title" content=".*?">/, `<meta property="og:title" content="${TITLE}">`);
   h = swap(h, /<meta property="og:description" content=".*?">/, `<meta property="og:description" content="${DESC}">`);
+  h = swap(h, /<meta property="og:image" content=".*?">/, `<meta property="og:image" content="https://ssunnah.com/assets/og.png">`);
+  h = swap(h, /<meta property="og:image:alt" content=".*?">/, `<meta property="og:image:alt" content="سُنّة: يومك مع القرآن والسنة">`);
   h = swap(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n${STYLE}`);
   h = swap(h, /<nav class="crumbs"[\s\S]*?<\/nav>\n<h1>.*?<\/h1>\n<p>.*?<\/p>/, `<nav class="crumbs" aria-label="مسار الصفحة"><a href="/">الرئيسية</a> <span aria-hidden="true">/</span> <span>${H1}</span></nav>\n<h1>${H1}</h1>\n<p>${LEAD}</p>`);
   h = swap(h, /<article class="w read wide">[\s\S]*?<\/article>/, body);
