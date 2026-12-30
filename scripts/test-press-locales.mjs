@@ -14,7 +14,7 @@ for (const [path, lang, dir, counterpart] of [['press/index.html','ar','rtl','/p
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
   const page = graph.find(x=>x['@type']==='WebPage'), app = graph.find(x=>x['@type']==='MobileApplication');
   assert.equal(page.inLanguage,lang); assert.equal(page.url,url);
-  assert.equal(app.inLanguage,'ar'); assert.equal(app['@id'],base+'/#app'); assert.equal(app.softwareVersion,'1.3.1');
+  assert.equal(app.inLanguage,'ar'); assert.equal(app['@id'],base+'/#app'); assert.equal(app.softwareVersion,'1.3.2');
   assert.equal(app.installUrl,'https://apps.apple.com/app/id6791255718');
   const entry = map.match(new RegExp(`<url><loc>${url}</loc>.*?</url>`))[0];
   for (const device of ['iphone','ipad']) for (const n of labels) {
@@ -22,8 +22,23 @@ for (const [path, lang, dir, counterpart] of [['press/index.html','ar','rtl','/p
     assert.ok(html.includes(`href="/${f}"`)); assert.ok(entry.includes(`<image:loc>${base}/${f}</image:loc>`)); assert.ok(app.screenshot.includes(base+'/'+f));
   }
   assert.ok(read('llms-full.txt').includes(`](${url})`));
-  if (lang==='en') assert.ok(html.includes('The app interface and content are in Arabic.'));
+  if (lang==='en') {
+    assert.ok(html.includes('The app interface and content are in Arabic.'));
+    assert.ok(html.includes('Public App Store version: 1.3.2'));
+    assert.ok(html.includes('Illustrative screenshots from earlier versions'));
+  } else {
+    assert.ok(html.includes('الإصدار المتاح في App Store: 1.3.2'));
+    assert.ok(html.includes('لقطات توضيحية من إصدارات سابقة'));
+  }
 }
 assert.ok(read('index.html').includes('<a href="/press/en/">English press kit</a>'));
 assert.ok(read('llms.txt').includes('](https://ssunnah.com/press/en/)'));
+const home = read('index.html'), download = read('download/index.html'), releases = read('releases/index.html');
+const appEntities = html => [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].flatMap(x => { const obj=JSON.parse(x[1]); return obj['@graph'] || [obj]; }).filter(x=> x['@id']===base+'/#app');
+for (const html of [home,download]) assert.equal(appEntities(html)[0].softwareVersion,'1.3.2');
+assert.ok(home.includes('من تحسينات الإصدار السابق 1.3.1'));
+assert.ok(download.includes('الجديد في 1.3.2'));
+assert.ok(releases.indexOf('id="v1-3-2"') >=0 && releases.indexOf('id="v1-3-2"') < releases.indexOf('id="v1-3-1"'));
+assert.ok(read('llms.txt').includes('الإصدار المتاح في App Store: 1.3.2'));
+
 console.log('Press locale checks passed: reciprocal hreflang, canonical, language truth, 12 iPhone/iPad assets, sitemap and AI catalog.');
