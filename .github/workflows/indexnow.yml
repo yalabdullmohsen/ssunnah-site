@@ -3,7 +3,18 @@ name: إبلاغ محركات البحث
 on:
   push:
     branches: [main]
-    paths: ['**/index.html', 'index.html', 'sitemap.xml']
+    paths:
+      - '**/index.html'
+      - 'index.html'
+      - 'sitemap.xml'
+      - 'assets/**/*.png'
+      - 'assets/**/*.jpg'
+      - 'assets/**/*.jpeg'
+      - 'assets/**/*.webp'
+      - 'assets/**/*.gif'
+      - 'assets/**/*.svg'
+      - 'assets/**/*.avif'
+      - 'assets/**/*.ico'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +30,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: |
-          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            git cat-file -e "$BEFORE" 2>/dev/null || { echo "Missing comparison base: refusing broad resend"; exit 1; }
             node scripts/indexnow.mjs "$BEFORE"
           else
             node scripts/indexnow.mjs --all
