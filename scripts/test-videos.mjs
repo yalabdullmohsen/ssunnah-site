@@ -15,3 +15,4 @@ assert.equal(html.split('class="vbox"').length, 2);
 assert.ok(!/<iframe/.test(html) && html.includes("youtube-nocookie.com/embed/AAAAAAAAAAA"));
 assert.ok(html.includes("مقطع تجربة &amp; فحص | سُنّة</title>") && html.includes('rel="canonical" href="https://ssunnah.com/videos/sample/"'));
 assert.ok(videoMap([clip]).includes("<video:title>مقطع تجربة &amp; فحص</video:title>"));
+assert.throws(() => page({ ...clip, sources: clip.sources.slice(1) }), /لا مشغّل/); // تيك توك وحده لا يكفي بلا ملفنا
