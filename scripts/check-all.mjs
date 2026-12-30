@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const DIR = fileURLToPath(new URL(".", import.meta.url));
 const args = process.argv.slice(2).filter((a) => /^--base=./.test(a));
-const builders = ["app-cta", "build-adhkar", "build-arbaeen", "build-countdown", "build-discovery", "build-moved", "build-mushaf", "build-ramadan", "build-tables", "surah-maqasid", "site-nav", "analytics", "partner-link"];
+const builders = ["app-cta", "build-adhkar", "build-arbaeen", "build-countdown", "build-discovery", "build-moved", "build-mushaf", "build-ramadan", "build-tables", "build-videos", "surah-maqasid", "site-nav", "analytics", "partner-link"];
 const jobs = [
   ...readdirSync(DIR).filter((f) => /^test-.*\.mjs$/.test(f)).sort().map((f) => [f]),
   ...builders.map((b) => [`${b}.mjs`, "--check"]),
