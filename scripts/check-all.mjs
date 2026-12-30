@@ -13,6 +13,7 @@ const jobs = [
   ...builders.map((b) => [`${b}.mjs`, "--check"]),
   ["check-verses.mjs"],
   ["check-seo.mjs", ...args],
+  ...(args.length ? [["lastmod.mjs", "--check", ...args]] : []),
 ];
 let failed = 0;
 for (const [file, ...rest] of jobs) {

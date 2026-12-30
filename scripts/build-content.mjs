@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { BEACON } from "./analytics.mjs";
 import { stamp } from "./partner-link.mjs";
-import { execFileSync } from "node:child_process";
+import { sitemapDates, utcDay, updateLastmodWorktree } from "./lastmod.mjs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadQuran, badQuotes, badEvidences, skeleton, noBasmala } from "./verse-match.mjs";
@@ -562,13 +562,6 @@ const patch = (file, block, anchor, name) => {
   writeFileSync(f, between(readFileSync(f, "utf8"), block, anchor, name));
 };
 
-/** تاريخ آخر تغيير فعلي للصفحة من git، دون التزامات [بلا تغيير محتوى]؛ صفحة عُدّلت الآن أو جديدة = اليوم. */
-const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim();
-const lastmod = (p) => {
-  const f = `${p.slice(1)}index.html`;
-  return (!git("status", "--porcelain", "--", f) && git("log", "-1", "--format=%cs", "--invert-grep", "--grep=\\[بلا تغيير محتوى\\]", "--", f)) || new Date().toISOString().slice(0, 10);
-};
-
 export function build(dataDir) {
   const data = load(dataDir);
   const pages = render(data);
@@ -577,7 +570,8 @@ export function build(dataDir) {
     mkdirSync(join(ROOT, path), { recursive: true });
     writeFileSync(join(ROOT, path, "index.html"), html);
   }
-  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${lastmod(p)}</lastmod></url>`).join("\n"), "</urlset>");
+  const dates = sitemapDates(readFileSync(join(ROOT, "sitemap.xml"), "utf8"));
+  patch("sitemap.xml", [...pages.keys()].map((p) => `  <url><loc>${BASE}${p}</loc><lastmod>${dates.get(BASE + p) ?? utcDay()}</lastmod></url>`).join("\n"), "</urlset>");
   for (const f of ["index.html", ..."adhkar download hadith lessons mushaf prayer-times ramadan game lessons/add prayer-times/widget".split(" ").map((d) => `${d}/index.html`)])
     patch(f, sectionNav(undefined, f === "adhkar/index.html" ? HUB_SECTIONS : SECTIONS), "</main>");
   const cards = `<section class="w read wide" aria-labelledby="free-tools"><h2 id="free-tools">أدوات مجانية</h2>${links(TOOLS, "links grid")}</section>`;
@@ -589,6 +583,7 @@ export function build(dataDir) {
   buildMushaf();
   buildAdhkar();
   placeSeason();
+  updateLastmodWorktree();
   buildDiscovery(ROOT);
   return { data, pages, moved };
 }
