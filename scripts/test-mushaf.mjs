@@ -26,6 +26,11 @@ assert.equal(where(36), "في الجزأين 22 و23، من صفحة 440 إلى 
 assert.equal(where(114), "في الجزء 30، صفحة 604");
 assert.ok(buildMushaf(true), "شغّل scripts/build-mushaf.mjs");
 const page = read("quran/index.html");
+// لا ترث بطاقة المشاركة الخاصة بقصص السور من قالبها.
+assert.match(page, /<meta property="og:image" content="https:\/\/ssunnah\.com\/assets\/og\.png">/);
+assert.match(page, /<meta property="og:image:alt" content="سُنّة: يومك مع القرآن والسنة">/);
+assert.doesNotMatch(page, /og-stories\.jpg|og:image:alt" content="قصص السور"/);
+assert.ok(existsSync(new URL("assets/og.png", root)));
 for (const [q, a] of FAQ) assert.ok(page.includes(`<h3>${q}</h3><p>${a}</p>`), q);
 SURAHS.forEach(([name], i) => {
   const html = read(`quran/surah-stories/${i + 1}/index.html`);
