@@ -105,7 +105,7 @@ def main():
     except (OSError, ValueError):
         old=None
     state, result, save=check(old,expected,fetch,int(time.time()))
-    print(json.dumps(result, sort_keys=True))
+    print(json.dumps({"kind":"sunnah_public_sitemap_observation_v1","matches_checkout":None,**result}, sort_keys=True))
     if save:
         args.state.write_text(json.dumps(state,sort_keys=True))
     if out:=os.environ.get("GITHUB_OUTPUT"):
