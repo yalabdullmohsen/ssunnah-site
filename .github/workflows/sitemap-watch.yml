@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          sparse-checkout: |
+            /sitemap.xml
+            /scripts/sitemap_watch.py
+            /scripts/test_sitemap_watch.py
+          sparse-checkout-cone-mode: false
       - run: python3 -B scripts/test_sitemap_watch.py
       - run: python3 -B -c "from scripts.sitemap_watch import observe; from pathlib import Path; print(observe(Path('sitemap.xml').read_bytes()))"
   observe:
@@ -32,6 +37,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          sparse-checkout: |
+            /sitemap.xml
+            /scripts/sitemap_watch.py
+          sparse-checkout-cone-mode: false
       - name: Restore last public observation
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
