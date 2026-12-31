@@ -1,6 +1,6 @@
 // عامل خدمة صغير: الصفحات المزارة والأساسية تعمل بلا إنترنت. لا طرف ثالث.
 // ارفع رقم VERSION عند تغيير هذا الملف أو قائمة CORE ليُحذف الكاش السابق.
-const VERSION = 13;
+const VERSION = 14;
 const CACHE = `sunnah-v${VERSION}`;
 const WAIT_MS = 4000;
 const CORE = [
@@ -36,8 +36,16 @@ const save = async (request, response) => {
   // جزء # قد يحمل أسماء المشاركين في الختمة الجماعية، فلا يدخل مفتاح الكاش.
   const target = cacheKey(request);
   const key = typeof target === "string" ? target : request.url.includes("#") ? request.url.split("#")[0] : request;
-  if (response.ok && response.type === "basic") await (await caches.open(CACHE)).put(key, response.clone());
+  // امتلاء مساحة الكاش أو تعطيله لا يحوّل استجابة الشبكة الناجحة إلى خطأ.
+  if (response.ok && response.type === "basic") {
+    try { await (await caches.open(CACHE)).put(key, response.clone()); } catch { /* الكاش اختياري */ }
+  }
   return response;
+};
+
+// قد يتعذّر فتح الكاش أو قراءته؛ تبقى الشبكة متاحة في هذه الحالة.
+const match = async (key) => {
+  try { return await caches.match(key); } catch { return undefined; }
 };
 
 // الصفحات والأنماط والسكربتات: الشبكة أولًا فلا يعلق أحد على نسخة قديمة؛ الكاش عند انقطاعها أو بطئها.
@@ -51,9 +59,9 @@ async function networkFirst(event) {
   try {
     const first = await Promise.race([network, slow]);
     if (first) return first;
-    return (await caches.match(key)) || (await network);
+    return (await match(key)) || (await network);
   } catch (error) {
-    const saved = (await caches.match(key)) || (request.mode === "navigate" && (await caches.match("/offline.html")));
+    const saved = (await match(key)) || (request.mode === "navigate" && (await match("/offline.html")));
     if (saved) return saved;
     throw error;
   } finally {
@@ -64,7 +72,7 @@ async function networkFirst(event) {
 // الخطوط والصور: من الكاش فورًا مع تحديثه في الخلفية.
 async function cacheFirstThenRefresh(event) {
   const { request } = event;
-  const saved = await caches.match(request);
+  const saved = await match(request);
   const network = fetch(request).then((r) => save(request, r));
   event.waitUntil(network.catch(() => {}));
   return saved || network;
