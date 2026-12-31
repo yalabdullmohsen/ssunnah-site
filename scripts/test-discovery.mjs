@@ -28,6 +28,8 @@ for (const path of curated) {
   assert.ok(urls.includes(url), `رابط خارج خريطة الموقع: ${url}`);
 }
 
+// Keep the feature directory evergreen; the current release belongs on the release page.
+assert.doesNotMatch(read("features/index.html"), /نسخة\s+App Store\s+الحالية\s+\d+\.\d+\.\d+/u);
 
 const sample = mkdtempSync(join(tmpdir(), "ssunnah-discovery-"));
 try {
