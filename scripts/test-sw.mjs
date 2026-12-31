@@ -67,13 +67,13 @@ assert.equal((await get("/prophets/hud/")).body, "متأخر", "بلا محفو�
 // فشل مساحة التخزين لا يحجب وصول الزائر إلى الشبكة (صفحة أو صورة).
 network = async () => response("شبكة معطّلة التخزين");
 cacheWriteError = true;
-for (const path of ["/quiz/", "/assets/cache-error.webp"]) {
+for (const path of ["/quiz/", "/assets/icon-192.png"]) {
   const loaded = await get(path); await loaded.settled();
   assert.equal(loaded.body, "شبكة معطّلة التخزين", path);
 }
 cacheWriteError = false;
 cacheReadError = true;
-for (const path of ["/quiz/", "/assets/read-error.webp"]) {
+for (const path of ["/quiz/", "/assets/icon-512.png"]) {
   const loaded = await get(path); await loaded.settled();
   assert.equal(loaded.body, "شبكة معطّلة التخزين", path);
 }
