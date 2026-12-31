@@ -12,13 +12,14 @@ const ORIGIN = "https://ssunnah.com";
 const key = (r) => new URL(typeof r === "string" ? r : r.url, ORIGIN).href;
 
 const stores = new Map(), listeners = {};
+let cacheWriteError = false, cacheReadError = false;
 const open = async (name) => {
   const m = stores.get(name) || stores.set(name, new Map()).get(name);
-  return { put: async (r, res) => void m.set(key(r), res), addAll: async (rs) => rs.forEach((r) => m.set(key(r), response("مسبق " + new URL(r.url).pathname))) };
+  return { put: async (r, res) => { if (cacheWriteError) throw new Error("QuotaExceededError"); m.set(key(r), res); }, addAll: async (rs) => rs.forEach((r) => m.set(key(r), response("مسبق " + new URL(r.url).pathname))) };
 };
 const caches = {
   open, keys: async () => [...stores.keys()], delete: async (k) => stores.delete(k),
-  match: async (r) => { for (const m of stores.values()) if (m.has(key(r))) return m.get(key(r)); },
+  match: async (r) => { if (cacheReadError) throw new Error("Cache unavailable"); for (const m of stores.values()) if (m.has(key(r))) return m.get(key(r)); },
 };
 const response = (body, extra) => ({ body, ok: true, type: "basic", clone() { return this; }, ...extra });
 let network;
@@ -63,6 +64,20 @@ assert.equal(r.body, "جديد");
 await r.settled();
 assert.equal((await caches.match("/quiz/")).body, "متأخر");
 assert.equal((await get("/prophets/hud/")).body, "متأخر", "بلا محفوظ ننتظر الشبكة");
+// فشل مساحة التخزين لا يحجب وصول الزائر إلى الشبكة (صفحة أو صورة).
+network = async () => response("شبكة معطّلة التخزين");
+cacheWriteError = true;
+for (const path of ["/quiz/", "/assets/cache-error.webp"]) {
+  const loaded = await get(path); await loaded.settled();
+  assert.equal(loaded.body, "شبكة معطّلة التخزين", path);
+}
+cacheWriteError = false;
+cacheReadError = true;
+for (const path of ["/quiz/", "/assets/read-error.webp"]) {
+  const loaded = await get(path); await loaded.settled();
+  assert.equal(loaded.body, "شبكة معطّلة التخزين", path);
+}
+cacheReadError = false;
 // الرد الفاشل لا يُخزَّن.
 network = async () => response("خطأ", { ok: false });
 await (await get("/x/")).settled();
