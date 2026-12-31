@@ -1,0 +1,50 @@
+name: Public sitemap observation
+on:
+  schedule:
+    - cron: '2/5 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/sitemap_watch.py
+      - scripts/test_sitemap_watch.py
+      - .github/workflows/sitemap-watch.yml
+permissions:
+  contents: read
+concurrency:
+  group: sunnah-public-sitemap-watch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fixtures:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/test_sitemap_watch.py
+      - run: python3 -B -c "from scripts.sitemap_watch import observe; from pathlib import Path; print(observe(Path('sitemap.xml').read_bytes()))"
+  observe:
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Restore last public observation
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/sunnah-watch-state.json
+          key: sunnah-public-map-v1-restore-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            sunnah-public-map-v1-
+      - name: Compare live public sitemap with checkout
+        id: watch
+        run: python3 -B scripts/sitemap_watch.py "$RUNNER_TEMP/sunnah-watch-state.json" sitemap.xml
+      - name: Cache only changed observation or retry state
+        if: ${{ steps.watch.outputs.save == 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/sunnah-watch-state.json
+          key: sunnah-public-map-v1-${{ steps.watch.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
