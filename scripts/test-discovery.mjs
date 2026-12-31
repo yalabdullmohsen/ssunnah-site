@@ -29,6 +29,17 @@ for (const path of curated) {
 }
 
 
+// The verified official YouTube channel is exposed once as a visible link and once in the publisher identity.
+const officialChannel = "https://www.youtube.com/channel/UCK6hF_fBwiqRIJLQ39CNWqQ";
+for (const path of ["index.html", "press/index.html", "press/en/index.html"]) {
+  const html = read(path);
+  const entities = [...html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)].flatMap(([, json]) => { const data = JSON.parse(json); return data["@graph"] || [data]; });
+  const org = entities.flatMap(entity => [entity, entity.publisher].filter(Boolean)).find(entity => entity["@type"] === "Organization" && entity["@id"] === "https://ssunnah.com/#organization");
+  assert.deepEqual(org?.sameAs, ["https://www.instagram.com/sunnah.app/", "https://www.tiktok.com/@sunnah.app", officialChannel], path);
+  assert.equal(html.split('href="' + officialChannel + '"').length - 1, 1, path);
+}
+assert.equal(manual.split(officialChannel).length - 1, 1);
+
 const sample = mkdtempSync(join(tmpdir(), "ssunnah-discovery-"));
 try {
   const page = '<html><head><title>A &amp; B</title><meta name="description" content="X &quot;Y&quot; and apostrophe\'s"><link href="https://ssunnah.com/example/" rel="canonical"></head></html>';
