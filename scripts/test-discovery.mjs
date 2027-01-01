@@ -31,6 +31,24 @@ for (const path of curated) {
 // Keep the feature directory evergreen; the current release belongs on the release page.
 assert.doesNotMatch(read("features/index.html"), /نسخة\s+App Store\s+الحالية\s+\d+\.\d+\.\d+/u);
 
+// Hadith landing page describes search in the iOS app, not on the website.
+const hadith = read("hadith/index.html");
+const hadithTitle = hadith.match(/<title>([^<]+)<\/title>/)?.[1];
+const hadithDesc = hadith.match(/<meta name="description" content="([^"]+)">/)?.[1];
+const hadithSchema = JSON.parse(hadith.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1])["@graph"];
+const hadithPage = hadithSchema.find(x => x["@type"] === "WebPage");
+assert.match(hadithTitle, /السنة النبوية/u);
+assert.match(hadithDesc, /ابحث في الحديث داخل تطبيق سُنّة/u);
+assert.ok(hadith.includes('ابحث في الحديث داخل تطبيق سُنّة؛ تظهر النتيجة باسم الكتاب ورقم الحديث.'));
+assert.ok(hadith.includes('href="https://apps.apple.com/app/id6791255718"'));
+assert.ok(hadith.includes('rel="canonical" href="https://ssunnah.com/hadith/"'));
+assert.ok(hadith.includes(`<meta property="og:title" content="${hadithTitle}">`));
+assert.ok(hadith.includes(`<meta property="og:description" content="${hadithDesc}">`));
+assert.equal(hadithPage.name, hadithTitle);
+assert.equal(hadithPage.description, hadithDesc);
+assert.ok(manual.includes(`[الحديث](https://ssunnah.com/hadith/): ${hadithDesc}`));
+
+
 const sample = mkdtempSync(join(tmpdir(), "ssunnah-discovery-"));
 try {
   const page = '<html><head><title>A &amp; B</title><meta name="description" content="X &quot;Y&quot; and apostrophe\'s"><link href="https://ssunnah.com/example/" rel="canonical"></head></html>';
