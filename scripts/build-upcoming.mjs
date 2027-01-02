@@ -2,7 +2,7 @@
 // حالة الإصدار القادم في موضع واحد: scripts/upcoming-release.json.
 // بعد صدوره في App Store: اجعل "released" هي true ثم شغّل: node scripts/build-upcoming.mjs
 // يكتب ما بين <!--up:KEY--> و<!--/up--> في الصفحات. --check للفحص دون كتابة.
-// رقم «الإصدار المتاح» في press وindex وdownload يُحدَّث مع تحديث الإصدار المعتاد (test-press-locales).
+// بعد النشر يُنقل الإصدار إلى سجل ثابت، وتُوحّد أرقام الإصدار المتاح (test-press-locales).
 import { readFileSync, writeFileSync } from "node:fs";
 
 const ROOT = new URL("../", import.meta.url);
@@ -31,7 +31,11 @@ const stale = [];
 for (const file of FILES) {
   const url = new URL(file, ROOT);
   const old = readFileSync(url, "utf8");
-  if (!old.match(MARK)) { stale.push(`${file}: لا علامة`); continue; }
+  if (!old.match(MARK)) {
+    // بعد ترقية الإصدار إلى سجل تاريخي ثابت لا نغيّر حالته إذا أعددنا الإصدار القادم.
+    if (file === "releases/index.html" && released && old.includes(`<section id="v${v.replaceAll(".", "-")}">`)) continue;
+    stale.push(`${file}: لا علامة`); continue;
+  }
   const next = old.replace(MARK, (all, key) => {
     if (!(key in TEXT)) throw new Error(`${file}: مفتاح غير معروف ${key}`);
     return `<!--up:${key}-->${TEXT[key]}<!--/up-->`;

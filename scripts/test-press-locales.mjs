@@ -9,6 +9,11 @@ assert.ok(latest, 'release history must begin with the current version');
 const version = latest[4];
 assert.equal(latest.slice(1,4).join('.'), version);
 const anchor = `v${version.replaceAll('.', '-')}`;
+const upcoming = JSON.parse(read('scripts/upcoming-release.json'));
+if (upcoming.released) {
+  // A published upcoming release must be promoted on every current-version surface.
+  assert.equal(version, upcoming.version, 'released version must be first in the formal release history');
+}
 const labels = ['02','03','05','07','09','10'];
 const links = [['ar', '/press/'], ['en','/press/en/'], ['x-default','/press/']];
 for (const [path, lang, dir, counterpart] of [['press/index.html','ar','rtl','/press/en/'], ['press/en/index.html','en','ltr','/press/']]) {
